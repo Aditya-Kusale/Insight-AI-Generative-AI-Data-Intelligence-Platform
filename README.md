@@ -264,3 +264,7 @@ If you found this project interesting, consider giving the repository a **star �
 <p align="center">
   Built with Python, AI, and curiosity ✨
 </p>
+## 🔎 Key Topics
+`generative-ai` · `text-to-sql` · `streamlit` · `business-intelligence` · `data-analytics` · `langchain` · `python` · `rag`
+## 📄 License
+Distributed under the [MIT License](LICENSE).

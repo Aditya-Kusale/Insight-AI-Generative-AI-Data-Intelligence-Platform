@@ -9,7 +9,7 @@ import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from charts import build_chart
-from data import EXAMPLES, export_csv, MAX_ROWS, generate_insights, query, read_csv
+from data import EXAMPLES, MAX_ROWS, export_csv, generate_insights, query, read_csv
 
 
 class ReportTests(unittest.TestCase):
@@ -41,6 +41,18 @@ class ReportTests(unittest.TestCase):
         result = query("limit", "SELECT * FROM PlaylistTrack")
         self.assertTrue(result.truncated)
         self.assertEqual(len(result.frame), MAX_ROWS)
+
+    def test_import_identifiers_and_missing_values(self):
+        file = BytesIO(b"SKU,Region,Units,Price\n00014,NA,10,0.85\n26,EU,,3.75")
+        frame = read_csv(file)
+        self.assertEqual(frame.SKU.tolist(), ["00014", "26"])
+        self.assertEqual(frame.Region[0], "NA")
+        self.assertTrue(pd.isna(frame.Units[1]))
+        self.assertEqual(frame.Price.sum(), 4.60)
+        self.assertIn("00014,NA,10", export_csv(frame))
+        standard = read_csv(file, preserve_codes=False)
+        self.assertEqual(standard.SKU[0], 14)
+        self.assertTrue(pd.isna(standard.Region[0]))
 
     def test_read_csv_and_charts(self):
         frame = read_csv(BytesIO(b"City,Sales\nNorth,40\nSouth,60"))

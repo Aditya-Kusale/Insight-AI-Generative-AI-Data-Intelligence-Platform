@@ -12,7 +12,15 @@ import streamlit as st
 from streamlit.errors import StreamlitSecretNotFoundError
 
 from charts import build_chart
-from data import EXAMPLES, export_csv, generate_insights, generate_sql, query, read_csv, schema
+from data import (
+    EXAMPLES,
+    export_csv,
+    generate_insights,
+    generate_sql,
+    query,
+    read_csv,
+    schema,
+)
 
 st.set_page_config(page_title="InsightAI", page_icon=":material/insights:", layout="wide")
 state = st.session_state
@@ -128,9 +136,15 @@ def edit_sql():
 def upload():
     file = st.file_uploader("Choose a UTF-8 CSV", type="csv", max_upload_size=10)
     st.caption("Include a header row. Maximum 100,000 rows and 150 columns.")
+    preserve = st.checkbox(
+        "Preserve codes and leading zeros",
+        value=True,
+        help="Keep codes like 00123 and NA. Only empty fields count as missing. "
+        "Turn this off to use standard pandas number and missing-value detection.",
+    )
     if st.button("Import data", type="primary", disabled=file is None):
         try:
-            state.csv = read_csv(file)
+            state.csv = read_csv(file, preserve_codes=preserve)
             state.filename = file.name
             set_source("csv")
             st.rerun()
@@ -232,11 +246,12 @@ def handle_question(question):
                 st.error("Couldn’t reach the AI model. Check your API key, model access and connection.")
 
 
-def download(frame):
+def download(frame, *, uploaded=False):
+    # Give the two sources distinct actions while Streamlit refreshes the chart.
     st.download_button(
-        "Export CSV",
+        "Export uploaded CSV" if uploaded else "Export CSV",
         export_csv(frame),
-        "insightai.csv",
+        "insightai-upload.csv" if uploaded else "insightai.csv",
         "text/csv",
         icon=":material/download:",
         on_click="ignore",
@@ -367,7 +382,9 @@ def analyzer(frame):
             st.warning(f"Choose a different chart or measure. {err}")
     with st.container(horizontal=True, vertical_alignment="center", horizontal_alignment="distribute"):
         heading("Source data")
-        download(frame)
+        download(frame, uploaded=state.source == "csv")
+    source_name = state.filename if state.source == "csv" else state.result.title
+    st.html(f"<small>{escape(source_name)} · {len(frame):,} rows · {len(frame.columns)} columns</small>")
     st.dataframe(frame, hide_index=True)
     if st.toggle("Open PygWalker explorer", key="explore"):
         explore(frame)

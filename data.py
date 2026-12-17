@@ -123,7 +123,7 @@ def query(title, sql):
         return Result(title, sql, pd.DataFrame(rows, columns=columns), False)
 
 
-def read_csv(file):
+def read_csv(file, *, preserve_codes=True):
     text = file.getvalue().decode("utf-8-sig")
     if "\x00" in text:
         raise ValueError("The file contains binary data.")
@@ -134,13 +134,18 @@ def read_csv(file):
     headers = next(reader, [])
     if not headers or len(headers) > 150:
         raise ValueError("Include a header with 1 to 150 columns.")
+    text_columns = {}
     for number, row in enumerate(reader, start=1):
         if row and len(row) != len(headers):
             raise ValueError(f"Check the number of columns in data row {number:,}.")
         if number > 100_000:
             raise ValueError("Choose a file with up to 100,000 rows.")
+        if preserve_codes:
+            for index, value in enumerate(row):
+                if value.startswith("0") and len(value) > 1 and value.isdecimal():
+                    text_columns[index] = str
     stream.seek(0)
-    frame = pd.read_csv(stream)
+    frame = pd.read_csv(stream, dtype=text_columns, keep_default_na=not preserve_codes, na_values=[""])
     if frame.empty:
         raise ValueError("Include at least one row after the column names.")
     return frame

@@ -27,11 +27,12 @@ def exercise(page):
     click("BI Wizard")
     check_view("Business analysis")
     click("Import CSV")
+    expect(page.get_by_role("checkbox", name="Preserve codes and leading zeros")).to_be_checked()
     page.locator("input[type=file]").set_input_files(
         {
             "name": "city.csv",
             "mimeType": "text/csv",
-            "buffer": b"City,Residents,Cost\nTown,10,20\nValley,22,44\nWood,3,4\nHill,12,17\n",
+            "buffer": b"City,Residents,Cost\n00014,10,20\nValley,22,44\nWood,3,4\nHill,12,17\n",
         }
     )
     click("Import data")
@@ -46,6 +47,10 @@ def exercise(page):
     source.click()
     page.get_by_role("option", name="CSV").click()
     expect(source).to_have_value(re.compile("city[.]csv"))
+    with page.expect_download() as download:
+        click("Export uploaded CSV")
+    assert download.value.suggested_filename == "insightai-upload.csv"
+    assert "00014,10,20" in download.value.path().read_text(encoding="utf-8")
     click("Remove CSV")
     expect(source).to_have_value(re.compile("Chinook"))
     assert not errors, errors

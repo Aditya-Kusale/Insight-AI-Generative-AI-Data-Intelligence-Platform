@@ -1,0 +1,43 @@
+// Small, local-only data sets. Preserve the source text for the table and export.
+export function parse(text) {
+  const records = [];
+  let row = [], field = '', quoted = false, closed = false;
+  for (let i = 0; i <= text.length; i++) {
+    const ch = text[i] ?? '\n';
+    if (quoted) {
+      if (ch !== '"') field += ch;
+      else if (text[i+1] === '"') { field += '"'; i++; }
+      else { quoted = false; closed = true; }
+    } else if (ch === ',' || ch === '\n' || ch === '\r') {
+      if (ch === ',' || row.length || field || closed) row.push(field);
+      if (row.length > 30) throw Error('Choose up to 30 columns.');
+      if (ch !== ',' && row.length) {
+        records.push(row);
+        if (records.length > 1001) throw Error('Choose up to 1,000 rows.');
+        row = [];
+      }
+      field = '';
+      closed = false;
+    } else if (closed || (ch === '"' && field)) throw Error('Check CSV quoting.');
+    else if (ch === '"') quoted = true;
+    else field += ch;
+  }
+  if (quoted || records.length < 2) throw Error('Check quotes, column names and data rows.');
+  const columns = records.shift().map(name => name.trim());
+  if (columns.some(name => !name || name.length > 80) || new Set(columns).size !== columns.length)
+    throw Error('Use unique headers of 1–80 characters.');
+  const rows = records.map(values => {
+    if (values.length !== columns.length) throw Error('Every row needs the same number of fields.');
+    return Object.fromEntries(columns.map((key,i) => [key,values[i]]));
+  });
+  const measures = columns.slice(1).filter(key => {
+    const values = rows.map(r => r[key]).filter(v => v.trim());
+    return values.length && values.every(v => Number.isFinite(Number(v)) && !/^0\d/.test(v));
+  });
+  return {columns, rows, measures};
+}
+
+export function safeCell(value) {
+  const text = String(value);
+  return /^\s*[=+@-]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text) ? "'" + text : text;
+}

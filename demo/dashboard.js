@@ -1,3 +1,4 @@
+import {parse, safeCell} from './csv.mjs';
 const $ = selector => document.querySelector(selector);
 const report = $('#report');
 const measure = $('#measure');
@@ -23,12 +24,13 @@ function bar(name, percent, value) {
 
 function render() {
   if (!reports) return;
-  const {rows, question, sql} = reports[report.value];
-  const columns = Object.keys(rows[0]);
+  const {rows, question, sql, columns = Object.keys(rows[0])} = reports[report.value];
+  $('details').hidden = !sql;
+  $('#remove').hidden = !reports.Upload;
   const key = measure.value;
-  const grouped = [...rows].sort((a,b) => b[key] - a[key]);
-  const maximum = grouped[0][key];
-  const format = new Intl.NumberFormat('en-US', key === 'Revenue' ?
+  const grouped = rows.filter(r => key && String(r[key]).trim()).sort((a,b) => b[key] - a[key]);
+  const maximum = Math.max(...grouped.map(r => Math.abs(r[key]))) || 1;
+  const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});
   $('h1').textContent = $('#' + mode).textContent;
   $('#question').textContent = question;
@@ -37,9 +39,10 @@ function render() {
   $('#results').classList.toggle('wide', mode === 'visual');
   $('#detail').hidden = mode !== 'agent';
   $('#overview').hidden = mode !== 'wizard';
-  $('#caption').textContent = key + ' by ' + columns[0].toLowerCase();
+  $('#caption').textContent = key ? key + ' by ' + columns[0].toLowerCase() : 'No numeric fields after the first column';
+  measure.hidden = !key;
   $('#chart').replaceChildren(...grouped.map(row =>
-    bar(row[columns[0]], 100 * row[key] / maximum, format.format(row[key]))));
+    bar(row[columns[0]], 100 * Math.abs(row[key]) / maximum, format.format(row[key]))));
   $('#chart').scrollTop = 0;
   $('pre').textContent = sql;
   const table = $('table');
@@ -62,7 +65,7 @@ function render() {
 }
 
 function chooseReport() {
-  const cols = Object.keys(reports[report.value].rows[0]).slice(1).reverse();
+  const cols = reports[report.value].measures ?? Object.keys(reports[report.value].rows[0]).slice(1).reverse();
   measure.replaceChildren(...cols.map(key => new Option(key, key)));
   render();
 }
@@ -79,9 +82,9 @@ for (const button of document.querySelectorAll('nav button')) {
 report.onchange = chooseReport;
 measure.onchange = render;
 $('#export').onclick = () => {
-  const rows = reports[report.value].rows;
-  const csv = [Object.keys(rows[0]), ...rows.map(Object.values)].map(row =>
-    row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+  const {rows, columns = Object.keys(rows[0])} = reports[report.value];
+  const csv = [columns, ...rows.map(r => columns.map(c => r[c]))].map(row =>
+    row.map(value => '"' + safeCell(value).replaceAll('"', '""') + '"').join(',')).join('\r\n');
   const link = element('a');
   link.download = report.value + '.csv';
   link.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
@@ -95,7 +98,33 @@ try {
   reports = await response.json();
   for (const name of Object.keys(reports)) report.add(new Option(name, name));
   chooseReport();
-  report.disabled = $('#export').disabled = false;
+  report.disabled = $('#import').disabled = $('#export').disabled = false;
 } catch {
   $('#question').textContent = 'Could not load the sample reports. Reload to retry.';
 }
+
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  $('#import').disabled = true;
+  try {
+    if (file.size > 1048576) throw Error('Choose a CSV up to 1 MB.');
+    const data = parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    if (!reports.Upload) report.add(new Option('Uploaded CSV','Upload'));
+    reports.Upload = {...data,question: file.name + ' · Only in this browser tab · Bars show magnitude'};
+    report.value = 'Upload';
+    chooseReport();
+  } catch (e) {
+    $('#question').textContent = e instanceof TypeError ? 'Choose a UTF-8 CSV.' : e.message;
+  } finally {
+    $('#import').disabled = false;
+  }
+};
+$('#remove').onclick = () => {
+  delete reports.Upload;
+  report.querySelector('[value="Upload"]').remove();
+  report.selectedIndex = 0;
+  chooseReport();
+};

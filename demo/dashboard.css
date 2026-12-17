@@ -48,3 +48,8 @@ section,.hero{padding:16px}
 h2{font-size:20px}h3{font-size:16px}
 td,th{padding:7px}
 }
+.hero button{color:#103b34;margin:8px 0 0 10px}
+.hero select,#measure{max-width:100%}
+#question,#caption,.bar strong{overflow-wrap:anywhere}
+.bar{grid-template-columns:25% minmax(0,1fr) minmax(0,auto)}
+#measure{max-width:46%}

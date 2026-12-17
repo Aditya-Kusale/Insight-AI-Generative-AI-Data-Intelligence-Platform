@@ -33,5 +33,19 @@ with sync_playwright() as driver:
         for view in ("#agent", "#visual", "#wizard"):
             page.click(view)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_input_files(
+        "#file",
+        {
+            "name": "cities.csv",
+            "mimeType": "text/csv",
+            "buffer": b"Code,Sales\n001,10\n002,-25\n003,",
+        },
+    )
+    expect(page.get_by_text("67% filled")).to_be_visible()
+    page.click("#agent")
+    expect(page.locator("tbody tr").first).to_contain_text("001")
+    expect(page.locator("#chart .bar").first).to_contain_text("001")
+    page.click("#remove")
+    expect(page.locator("tbody tr")).to_have_count(24)
     assert not errors, errors
     browser.close()

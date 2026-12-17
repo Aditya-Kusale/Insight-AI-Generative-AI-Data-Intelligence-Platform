@@ -4,6 +4,8 @@
 
 Explore four sample reports in the public dashboard. Select **Top customers**, inspect the SQL, switch between orders and revenue, or export the rows as CSV. **BI Wizard** shows unique counts and completeness.
 
+**Import CSV** reads UTF-8 files up to 1 MB, 30 columns and 1,000 data rows in this tab. The first column supplies labels. The chart ranks nonblank numeric values and uses absolute bar lengths with signed values. The table retains leading zeros. Check completeness in BI Wizard. **Remove CSV** or reload to clear the upload. Export escapes formula-like cells.
+
 ![Public Chinook dashboard](assets/public-dashboard.png)
 
 The browser dashboard uses results from the bundled Chinook database. To refresh them after installing dependencies, run `python build_demo.py` and serve `demo/` with `python -m http.server 8000 --directory demo --bind 127.0.0.1`.

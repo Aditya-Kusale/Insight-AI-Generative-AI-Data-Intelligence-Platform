@@ -1,270 +1,73 @@
-# InsightAI ✨
+# InsightAI
 
-### Generative AI Data Intelligence Platform
+Explore sales at the Chinook music store, bring your own CSV, and turn the results into charts or a short business report. The sample reports, SQL editor, chart builder and dataset statistics work without an API key.
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://insightai-generative-ai-data-intelligence-platform.streamlit.app/)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai&logoColor=white)](https://platform.openai.com/)
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/Aditya-Kusale/InsightAI)
+[Open the Streamlit demo](https://insightai-generative-ai-data-intelligence-platform.streamlit.app/) · [Source on GitHub](https://github.com/Aditya-Kusale/Insight-AI-Generative-AI-Data-Intelligence-Platform)
 
-> An AI-powered data intelligence platform that enables users to interact with databases using natural language, generate SQL queries, explore data visually, and derive business insights through interactive AI-assisted workflows.
+![Data Agent showing sales by country, a chart and the matching query results](assets/data-agent.png)
 
-## 🚀 Live Demo
+## Try a workflow
 
-**Try InsightAI here:**  
-👉 **https://insightai-generative-ai-data-intelligence-platform.streamlit.app/**
+1. In **Data Agent**, select **Top customers** to see the five largest buyers. Open **Chinook.db** to inspect the tables or **Edit SQL** to change the query. **Export CSV** downloads the current result.
+2. Choose **Visualize** to work with the same rows in **Visual Analyzer**. Choose axes and a chart type, or use the PygWalker explorer to build a view by dragging fields.
+3. Open **BI Wizard** to check missing values, inspect column statistics and preview the rows available to the model. With a key configured, ask a business question and download the answer as text.
 
----
+To explore your own data, use **Import CSV** in Visual Analyzer or BI Wizard. Both views share the **Data source** selector. A new successful query selects the latest Chinook result and keeps the uploaded file available. Changing sources clears the previous AI report.
 
-## 📌 Overview
+## Run locally
 
-InsightAI bridges the gap between business questions and data analysis. Instead of requiring users to manually write SQL queries or build dashboards, the platform provides an intuitive natural-language interface for exploring and understanding data.
-
-The application combines Large Language Models (LLMs), LangChain, SQL databases, interactive visualizations, and AI-powered analytics into a unified Streamlit application.
-
----
-
-## ✨ Key Features
-
-### 🤖 Data Agent
-Ask questions about the connected SQLite database in natural language.
-
-- Natural language to SQL generation
-- AI-assisted database querying
-- Automated query execution
-- Structured tabular results
-- Configurable LLM settings
-
-### 📊 Visual Analyzer
-Upload and explore CSV datasets interactively.
-
-- CSV file upload
-- Interactive data exploration
-- Automated visual analysis
-- Dynamic charts and insights
-- Low-code analytics experience powered by PygWalker
-
-### 🔮 BI Wizard
-Generate business intelligence insights from available data.
-
-- AI-assisted business analysis
-- Data-driven insight generation
-- Interactive analytics workflow
-- Integrated visualization capabilities
-
-### ⚙️ Configurable AI Settings
-
-- Model selection
-- Temperature control
-- Top-P configuration
-- Secure API key handling through Streamlit Secrets
-- Optional sidebar API key input
-
----
-
-## 📸 Application Screenshots
-
-### Data Agent
-Ask questions about the Chinook SQLite database using natural language.
-
-![Data Agent](assets/data-agent.png)
-
-### Visual Analyzer
-Upload CSV files and explore datasets interactively.
-
-![Visual Analyzer](assets/visual-analyzer.png)
-
-### BI Wizard
-Generate AI-assisted business intelligence insights.
-
-![BI Wizard](assets/bi-wizard.png)
-
----
-
-## 🏗️ Architecture
-
-```text
-                    ┌─────────────────────┐
-                    │       User          │
-                    └──────────┬──────────┘
-                               │
-                               ▼
-                    ┌─────────────────────┐
-                    │   Streamlit UI      │
-                    └──────────┬──────────┘
-                               │
-              ┌────────────────┼────────────────┐
-              │                │                │
-              ▼                ▼                ▼
-       ┌────────────┐   ┌──────────────┐  ┌────────────┐
-       │ Data Agent │   │Visual Analyzer│  │ BI Wizard  │
-       └─────┬──────┘   └──────┬───────┘  └─────┬──────┘
-             │                 │                │
-             ▼                 ▼                ▼
-        LangChain          PygWalker        Vizro AI
-             │                 │                │
-             ▼                 ▼                │
-        OpenAI API       Interactive Charts     │
-             │                                  │
-             ▼                                  ▼
-        SQLite Database              AI-Generated Insights
-```
-
----
-
-## 🛠️ Tech Stack
-
-| Category | Technologies |
-|---|---|
-| Frontend | Streamlit |
-| Language | Python |
-| LLM Framework | LangChain |
-| AI Model | OpenAI API |
-| Database | SQLite |
-| Data Processing | Pandas |
-| Visualization | Plotly |
-| Interactive Analytics | PygWalker |
-| Business Intelligence | Vizro AI |
-| Deployment | Streamlit Community Cloud |
-
----
-
-## 📂 Project Structure
-
-```text
-InsightAI/
-│
-├── insight_ai.py              # Main Streamlit application
-├── requirements.txt           # Project dependencies
-├── Chinook.db                 # Sample SQLite database
-├── Chinook_Sqlite.sql         # Database schema
-├── README.md                  # Project documentation
-├── LICENSE                    # License information
-└── assets/                    # Application screenshots
-    ├── data-agent.png
-    ├── visual-analyzer.png
-    └── bi-wizard.png
-```
-
----
-
-## ⚡ Getting Started
-
-### 1. Clone the repository
+Use Python 3.11 or later. The app and tests were checked on Python 3.12.
 
 ```bash
-git clone https://github.com/Aditya-Kusale/InsightAI.git
-cd InsightAI
+git clone https://github.com/Aditya-Kusale/Insight-AI-Generative-AI-Data-Intelligence-Platform.git
+cd Insight-AI-Generative-AI-Data-Intelligence-Platform
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m streamlit run insight_ai.py
 ```
 
-### 2. Create a virtual environment
+On Windows PowerShell, activate the virtual environment with `.venv\Scripts\Activate.ps1`. Run Streamlit from the project root so it picks up `.streamlit/config.toml`. The repository includes the populated `Chinook.db` database and its SQL script.
 
-```bash
-python -m venv venv
-```
+## Optional AI features
 
-Activate it:
+Enter your OpenAI key under **AI settings** to use it for this session. You can choose the model, temperature and top-p setting there. Check the displayed provider before entering credentials.
 
-**Windows**
-
-```bash
-venv\Scripts\activate
-```
-
-**macOS/Linux**
-
-```bash
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Configure API Key
-
-Create Streamlit secrets locally:
-
-```text
-.streamlit/secrets.toml
-```
-
-Add:
+For a private deployment, set the following in Streamlit Secrets or in an untracked `.streamlit/secrets.toml` file.
 
 ```toml
-openai_api_key = "your_openai_api_key"
+OPENAI_API_KEY = "replace-with-your-key"
 selected_base_url = "https://api.openai.com/v1"
 ```
 
-> ⚠️ Never commit API keys or `secrets.toml` to GitHub.
+The lowercase `openai_api_key` setting also works. A session key takes priority. Keep server keys private and restrict access to deployments that use them. Provider calls can incur charges.
 
-### 5. Run the application
+- The four built-in reports use local SQL. Other questions in Data Agent send the question and Chinook table definitions to the configured model via LangChain.
+- BI Wizard sends the question, row count and a CSV sample of up to 20 rows, capped at 12,000 characters. Review the preview and remove sensitive data before generating a report.
+- Check generated SQL and conclusions against the source data, especially when a sample omits rows.
 
-```bash
-streamlit run insight_ai.py
-```
+## Data limits
 
----
+Chinook queries use a read-only SQLite connection. The editor accepts a single read query, limits work and loads up to 5,000 rows. For a failed or empty query the previous result stays visible.
 
-## 🔐 API Key Configuration
+CSV imports accept UTF-8 text up to 10 MB with a header, at most 150 columns and 100,000 data rows. Streamlit processes uploads on the app server. The app keeps the current file in session memory. Remove it with **Remove CSV** or end the session. Plotly charts display up to 5,000 rows. CSV export prefixes formula-like text and headings with an apostrophe while keeping numeric values numeric.
 
-InsightAI supports secure API key configuration through:
+## Screenshots
 
-1. **Streamlit Secrets** — recommended for deployment
-2. **Sidebar API key input** — optional runtime configuration
+### Visual Analyzer
 
-The application is designed to avoid crashing when a secret is unavailable and provides a fallback mechanism for user-provided credentials.
+![Visual Analyzer with a bar chart of revenue by country](assets/visual-analyzer.png)
 
----
+### BI Wizard
 
-## 🎯 Use Cases
+![BI Wizard showing dataset statistics and the analysis form](assets/bi-wizard.png)
 
-InsightAI can be useful for:
+## Development
 
-- Business data exploration
-- Natural language database querying
-- Rapid SQL analysis
-- Exploratory data analysis
-- Interactive dashboard creation
-- AI-assisted business intelligence
-- Data analytics experimentation
+`insight_ai.py` defines the Streamlit views and session state. `data.py` handles SQL, CSV validation and model prompts. `charts.py` builds the Plotly figures. The theme and artwork live in `.streamlit/config.toml` and `assets/`.
 
----
+Run the regression suite with `python -m unittest -v`. It uses the bundled database and mocked model responses.
 
-## 🔮 Future Improvements
+## Author
 
-- [ ] Support additional LLM providers
-- [ ] Multi-database connectivity
-- [ ] Conversation history
-- [ ] Exportable reports
-- [ ] Role-based authentication
-- [ ] Enhanced dashboard generation
-- [ ] Support for additional file formats
-- [ ] Advanced AI-powered anomaly detection
-
----
-
-## 👨‍💻 Author
-
-**Aditya Kusale**
-
-- GitHub: https://github.com/Aditya-Kusale
-- LinkedIn: https://www.linkedin.com/in/aditya-kusale/
-
----
-
-## ⭐ Show Your Support
-
-If you found this project interesting, consider giving the repository a **star ⭐**.
-
----
-
-<p align="center">
-  Built with Python, AI, and curiosity ✨
-</p>
-## 🔎 Key Topics
-`generative-ai` · `text-to-sql` · `streamlit` · `business-intelligence` · `data-analytics` · `langchain` · `python` · `rag`
-## 📄 License
-Distributed under the [MIT License](LICENSE).
+[Aditya Kusale](https://github.com/Aditya-Kusale) · [LinkedIn](https://www.linkedin.com/in/aditya-kusale/) · [MIT License](LICENSE)

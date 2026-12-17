@@ -177,3 +177,47 @@
     .st-key-heroheader button { padding-inline:.32rem; }
     .st-key-heroheader button p { font-size:.8rem; }
 }
+
+/* Dataset profile */
+.st-key-summary .stHorizontalBlock {
+    padding: 1rem 1.3rem;
+    background: #eff8f4;
+    border-radius: .8rem;
+}
+.st-key-summary [data-testid="stMetricLabel"] p { font-weight: 560; color: #415f55; }
+.st-key-summary [data-testid="stMetricValue"] p { letter-spacing: -.035em; font-weight: 680; color: #075441; }
+.field-list { max-height: 24rem; overflow: auto; font-size: .91rem; color: #415b53; }
+.field-row {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0,1.25fr) minmax(0,.8fr) minmax(0,.85fr) minmax(0,1.45fr);
+    gap: .85rem;
+    align-items: center;
+    padding: .85rem .25rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+.field-row + .field-row { border-top: 1px solid #e3ebe7; }
+.field-symbol { background: #dbf6e9; color: #026848; font-weight: 700; text-align: center; border-radius: .6rem; line-height: 2.55rem; }
+.field-row.text .field-symbol { background: #edf0ff; color: #474ead; }
+.field-name strong, .field-name small { display: block; }
+.field-name strong { font-size: 1rem; color: #122e26; }
+.field-name small { color: #577167; }
+.has-gaps { font-weight: 600; color: #9a4700; }
+.coverage { display: flex; align-items: center; gap: .8rem; color: #095945; font-weight: 600; }
+.coverage-track { flex: 1; background: #e1eae7; }
+.coverage-track, .coverage-track span { display: block; border-radius: 1rem; height: .55rem; }
+.coverage-track span { background: #15a67a; }
+@media (max-width: 810px) {
+    .field-row { grid-template-columns: 2.3rem 1fr auto; gap: .4rem .7rem; font-size: .82rem; }
+    .field-symbol { line-height: 2.3rem; }
+    .field-row .missing { grid-column: 3; grid-row: 2; text-align: right; }
+    .distinct { text-align: right; align-self: end; }
+    .field-name, .field-symbol { grid-row: 1/3; }
+    .coverage { grid-column: 1/-1; }
+    .st-key-summary .stHorizontalBlock { padding: .8rem; }
+}
+@media (max-width: 410px) {
+    .st-key-summary .stHorizontalBlock { padding: .65rem; grid-template-columns: 1fr 1fr 1.55fr; }
+    .st-key-summary [data-testid="stMetricLabel"] p { font-size: .73rem; }
+    .st-key-summary [data-testid="stMetricValue"] p { font-size: 1rem; }
+}

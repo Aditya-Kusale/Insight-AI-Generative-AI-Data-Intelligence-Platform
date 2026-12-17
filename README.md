@@ -46,6 +46,10 @@ The lowercase `openai_api_key` setting also works. A session key takes priority.
 - BI Wizard sends the question, row count and a CSV sample of up to 20 rows, capped at 12,000 characters. Review the preview and remove sensitive data before generating a report.
 - Check generated SQL and conclusions against the source data, especially when a sample omits rows.
 
+### Inspect missing data
+
+In **BI Wizard**, columns with the most missing values appear first. Each bar shows the percentage of populated rows. **Review incomplete rows** appears when any values are missing and keeps the original row indices. **Column statistics** opens the detailed summary.
+
 ## Data limits
 
 Chinook queries use a read-only SQLite connection. The editor accepts a single read query, limits work and loads up to 5,000 rows. For a failed or empty query the previous result stays visible.
@@ -62,7 +66,7 @@ Streamlit processes uploads on the app server. The app keeps the current file in
 
 ### BI Wizard
 
-![BI Wizard showing dataset statistics and the analysis form](assets/bi-wizard.png)
+![BI Wizard showing column completeness, unique counts and the analysis form](assets/bi-wizard.png)
 
 ## Development
 

@@ -390,14 +390,53 @@ def analyzer(frame):
         explore(frame)
 
 
+def column_profile(frame, missing):
+    """Show completeness without needing to scroll through wide statistical tables."""
+    rows = []
+    # Stable order keeps the original column order when counts are equal.
+    for name, gaps in missing.sort_values(ascending=False, kind="stable").items():
+        series = frame[name]
+        if pd.api.types.is_bool_dtype(series):
+            kind, symbol = "Boolean", "T/F"
+        elif pd.api.types.is_numeric_dtype(series):
+            kind, symbol = "Number", "#"
+        else:
+            kind, symbol = "Text", "Aa"
+        filled = len(frame) - gaps
+        percent = filled * 100 / len(frame)
+        label = f"{percent:.1f}".removesuffix(".0") + "%"
+        if gaps and label == "100%":
+            label = ">99.9%"
+        if filled and label == "0%":
+            label = "<0.1%"
+        rows.append(
+            f'<div class="field-row {kind.lower()}">'
+            f'<span class="field-symbol" aria-hidden="true">{symbol}</span>'
+            f'<div class="field-name"><strong>{escape(str(name))}</strong><small>{kind}</small></div>'
+            f'<span class="distinct">{series.nunique():,} unique</span>'
+            f'<span class="missing{" has-gaps" if gaps else ""}">{gaps:,} missing</span>'
+            f'<div class="coverage"><span class="coverage-track" aria-hidden="true">'
+            f'<span style="width:{percent:.5f}%"></span></span>{label} filled</div></div>'
+        )
+    st.html('<div class="field-list" role="region" aria-label="Column completeness">'
+            + "".join(rows) + "</div>")
+
+
 def wizard(frame):
     with st.container(key="summary", border=True):
         heading("Dataset overview")
         rows, columns, gaps = st.columns([1, 1, 1.5], wrap=False)
         rows.metric("Rows", f"{len(frame):,}")
         columns.metric("Columns", len(frame.columns))
-        gaps.metric("Missing values", f"{frame.isna().sum().sum():,}")
-        with st.expander("Column statistics", expanded=True):
+        missing = frame.isna().sum()
+        gaps.metric("Missing values", f"{missing.sum():,}")
+        column_profile(frame, missing)
+        if missing.any():
+            incomplete = frame.isna().any(axis=1)
+            with st.expander(f"Review incomplete rows ({incomplete.sum():,})"):
+                st.caption("Row indices start at zero. This view leaves your original data unchanged.")
+                st.dataframe(frame.loc[incomplete], hide_index=False)
+        with st.expander("Column statistics"):
             stats = frame.describe(include="all").T
 
             def format_stat(value):

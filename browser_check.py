@@ -26,18 +26,24 @@ def exercise(page):
     check_view("Chart builder")
     click("BI Wizard")
     check_view("Business analysis")
+    expect(page.locator(".field-row")).to_have_count(3)
+    expect(page.locator(".field-row").first).to_contain_text("24 unique")
     click("Import CSV")
     expect(page.get_by_role("checkbox", name="Preserve codes and leading zeros")).to_be_checked()
     page.locator("input[type=file]").set_input_files(
         {
             "name": "city.csv",
             "mimeType": "text/csv",
-            "buffer": b"City,Residents,Cost\n00014,10,20\nValley,22,44\nWood,3,4\nHill,12,17\n",
+            "buffer": b"City,Residents,Cost\n00014,10,20\nValley,22,44\nWood,3,4\nHill,12,\n",
         }
     )
     click("Import data")
     source = page.get_by_role("combobox").first
     expect(source).to_have_value(re.compile("city[.]csv"))
+    expect(page.locator(".field-row").first).to_contain_text("75% filled")
+    page.get_by_text("Review incomplete rows (1)", exact=True).click()
+    expect(page.locator(".st-key-summary .stDataFrame").first).to_be_visible()
+    check_view("Business analysis")
     source.click()
     page.get_by_role("option", name="Chinook").click()
     expect(source).to_have_value(re.compile("Chinook"))

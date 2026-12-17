@@ -1,8 +1,16 @@
 # InsightAI
 
-Explore sales at the Chinook music store, bring your own CSV, and turn the results into charts or a short business report. The sample reports, SQL editor, chart builder and dataset statistics work without an API key.
+**[Open dashboard](https://insight-ai-aditya.vercel.app/)** · [Run the full Streamlit app](#run-locally)
 
-[Open the Streamlit demo](https://insightai-generative-ai-data-intelligence-platform.streamlit.app/) · [Source on GitHub](https://github.com/Aditya-Kusale/Insight-AI-Generative-AI-Data-Intelligence-Platform)
+Explore four sample reports in the public dashboard. Select **Top customers**, inspect the SQL, switch between orders and revenue, or export the rows as CSV. **BI Wizard** shows unique counts and completeness.
+
+![Public Chinook dashboard](assets/public-dashboard.png)
+
+The browser dashboard uses results from the bundled Chinook database. To refresh them after installing dependencies, run `python build_demo.py` and serve `demo/` with `python -m http.server 8000 --directory demo --bind 127.0.0.1`.
+
+## Full Streamlit app
+
+Explore sales at the Chinook music store, bring your own CSV, and turn the results into charts or a short business report. The sample reports, SQL editor, chart builder and dataset statistics work without an API key.
 
 ![Data Agent showing sales by country, a chart and the matching query results](assets/data-agent.png)
 
@@ -69,6 +77,8 @@ Streamlit processes uploads on the app server. The app keeps the current file in
 ![BI Wizard showing column completeness, unique counts and the analysis form](assets/bi-wizard.png)
 
 ## Development
+
+With Playwright installed and the static site running, use `python demo_check.py http://127.0.0.1:8000/` to check all four report downloads, navigation and mobile layouts.
 
 `insight_ai.py` defines the Streamlit views and session state. `data.py` handles SQL, CSV validation and model prompts. `charts.py` builds the Plotly figures. The theme and artwork live in `.streamlit/config.toml` and `assets/`.
 

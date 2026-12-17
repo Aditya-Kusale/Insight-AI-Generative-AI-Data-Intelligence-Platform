@@ -1,0 +1,341 @@
+{
+  "Sales by country": {
+    "question": "Show sales by country",
+    "sql": "SELECT BillingCountry AS Country, COUNT(*) AS Orders,\n       ROUND(SUM(Total), 2) AS Revenue\nFROM Invoice\nGROUP BY BillingCountry\nORDER BY Revenue DESC, Country;",
+    "rows": [
+      {
+        "Country": "USA",
+        "Orders": 91,
+        "Revenue": 523.06
+      },
+      {
+        "Country": "Canada",
+        "Orders": 56,
+        "Revenue": 303.96
+      },
+      {
+        "Country": "France",
+        "Orders": 35,
+        "Revenue": 195.1
+      },
+      {
+        "Country": "Brazil",
+        "Orders": 35,
+        "Revenue": 190.1
+      },
+      {
+        "Country": "Germany",
+        "Orders": 28,
+        "Revenue": 156.48
+      },
+      {
+        "Country": "United Kingdom",
+        "Orders": 21,
+        "Revenue": 112.86
+      },
+      {
+        "Country": "Czech Republic",
+        "Orders": 14,
+        "Revenue": 90.24
+      },
+      {
+        "Country": "Portugal",
+        "Orders": 14,
+        "Revenue": 77.24
+      },
+      {
+        "Country": "India",
+        "Orders": 13,
+        "Revenue": 75.26
+      },
+      {
+        "Country": "Chile",
+        "Orders": 7,
+        "Revenue": 46.62
+      },
+      {
+        "Country": "Hungary",
+        "Orders": 7,
+        "Revenue": 45.62
+      },
+      {
+        "Country": "Ireland",
+        "Orders": 7,
+        "Revenue": 45.62
+      },
+      {
+        "Country": "Austria",
+        "Orders": 7,
+        "Revenue": 42.62
+      },
+      {
+        "Country": "Finland",
+        "Orders": 7,
+        "Revenue": 41.62
+      },
+      {
+        "Country": "Netherlands",
+        "Orders": 7,
+        "Revenue": 40.62
+      },
+      {
+        "Country": "Norway",
+        "Orders": 7,
+        "Revenue": 39.62
+      },
+      {
+        "Country": "Sweden",
+        "Orders": 7,
+        "Revenue": 38.62
+      },
+      {
+        "Country": "Argentina",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Australia",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Belgium",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Denmark",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Italy",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Poland",
+        "Orders": 7,
+        "Revenue": 37.62
+      },
+      {
+        "Country": "Spain",
+        "Orders": 7,
+        "Revenue": 37.62
+      }
+    ]
+  },
+  "Top customers": {
+    "question": "Who spends the most?",
+    "sql": "SELECT FirstName || ' ' || LastName AS Customer,\n       COUNT(*) AS Orders, ROUND(SUM(Total), 2) AS Revenue\nFROM Customer JOIN Invoice USING (CustomerId)\nGROUP BY CustomerId\nORDER BY Revenue DESC, Customer LIMIT 5;",
+    "rows": [
+      {
+        "Customer": "Helena Hol\u00fd",
+        "Orders": 7,
+        "Revenue": 49.62
+      },
+      {
+        "Customer": "Richard Cunningham",
+        "Orders": 7,
+        "Revenue": 47.62
+      },
+      {
+        "Customer": "Luis Rojas",
+        "Orders": 7,
+        "Revenue": 46.62
+      },
+      {
+        "Customer": "Hugh O'Reilly",
+        "Orders": 7,
+        "Revenue": 45.62
+      },
+      {
+        "Customer": "Ladislav Kov\u00e1cs",
+        "Orders": 7,
+        "Revenue": 45.62
+      }
+    ]
+  },
+  "Popular artists": {
+    "question": "Top artists by tracks sold",
+    "sql": "SELECT Artist.Name AS Artist, COUNT(DISTINCT InvoiceId) AS Orders,\n       SUM(Quantity) AS Tracks\nFROM InvoiceLine JOIN Track USING (TrackId)\nJOIN Album USING (AlbumId) JOIN Artist USING (ArtistId)\nGROUP BY ArtistId\nORDER BY Tracks DESC, Artist LIMIT 10;",
+    "rows": [
+      {
+        "Artist": "Iron Maiden",
+        "Orders": 30,
+        "Tracks": 140
+      },
+      {
+        "Artist": "U2",
+        "Orders": 32,
+        "Tracks": 107
+      },
+      {
+        "Artist": "Metallica",
+        "Orders": 28,
+        "Tracks": 91
+      },
+      {
+        "Artist": "Led Zeppelin",
+        "Orders": 28,
+        "Tracks": 87
+      },
+      {
+        "Artist": "Os Paralamas Do Sucesso",
+        "Orders": 16,
+        "Tracks": 45
+      },
+      {
+        "Artist": "Deep Purple",
+        "Orders": 10,
+        "Tracks": 44
+      },
+      {
+        "Artist": "Faith No More",
+        "Orders": 11,
+        "Tracks": 42
+      },
+      {
+        "Artist": "Lost",
+        "Orders": 12,
+        "Tracks": 41
+      },
+      {
+        "Artist": "Eric Clapton",
+        "Orders": 17,
+        "Tracks": 40
+      },
+      {
+        "Artist": "R.E.M.",
+        "Orders": 15,
+        "Tracks": 39
+      }
+    ]
+  },
+  "Genre breakdown": {
+    "question": "Show revenue by genre",
+    "sql": "SELECT Genre.Name AS Genre, SUM(Quantity) AS Tracks,\n       ROUND(SUM(Quantity * InvoiceLine.UnitPrice), 2) AS Revenue\nFROM InvoiceLine JOIN Track USING (TrackId)\nJOIN Genre USING (GenreId)\nGROUP BY GenreId\nORDER BY Revenue DESC, Genre;",
+    "rows": [
+      {
+        "Genre": "Rock",
+        "Tracks": 835,
+        "Revenue": 826.65
+      },
+      {
+        "Genre": "Latin",
+        "Tracks": 386,
+        "Revenue": 382.14
+      },
+      {
+        "Genre": "Metal",
+        "Tracks": 264,
+        "Revenue": 261.36
+      },
+      {
+        "Genre": "Alternative & Punk",
+        "Tracks": 244,
+        "Revenue": 241.56
+      },
+      {
+        "Genre": "TV Shows",
+        "Tracks": 47,
+        "Revenue": 93.53
+      },
+      {
+        "Genre": "Jazz",
+        "Tracks": 80,
+        "Revenue": 79.2
+      },
+      {
+        "Genre": "Blues",
+        "Tracks": 61,
+        "Revenue": 60.39
+      },
+      {
+        "Genre": "Drama",
+        "Tracks": 29,
+        "Revenue": 57.71
+      },
+      {
+        "Genre": "Classical",
+        "Tracks": 41,
+        "Revenue": 40.59
+      },
+      {
+        "Genre": "R&B/Soul",
+        "Tracks": 41,
+        "Revenue": 40.59
+      },
+      {
+        "Genre": "Sci Fi & Fantasy",
+        "Tracks": 20,
+        "Revenue": 39.8
+      },
+      {
+        "Genre": "Reggae",
+        "Tracks": 30,
+        "Revenue": 29.7
+      },
+      {
+        "Genre": "Pop",
+        "Tracks": 28,
+        "Revenue": 27.72
+      },
+      {
+        "Genre": "Soundtrack",
+        "Tracks": 20,
+        "Revenue": 19.8
+      },
+      {
+        "Genre": "Comedy",
+        "Tracks": 9,
+        "Revenue": 17.91
+      },
+      {
+        "Genre": "Hip Hop/Rap",
+        "Tracks": 17,
+        "Revenue": 16.83
+      },
+      {
+        "Genre": "Bossa Nova",
+        "Tracks": 15,
+        "Revenue": 14.85
+      },
+      {
+        "Genre": "Alternative",
+        "Tracks": 14,
+        "Revenue": 13.86
+      },
+      {
+        "Genre": "World",
+        "Tracks": 13,
+        "Revenue": 12.87
+      },
+      {
+        "Genre": "Science Fiction",
+        "Tracks": 6,
+        "Revenue": 11.94
+      },
+      {
+        "Genre": "Electronica/Dance",
+        "Tracks": 12,
+        "Revenue": 11.88
+      },
+      {
+        "Genre": "Heavy Metal",
+        "Tracks": 12,
+        "Revenue": 11.88
+      },
+      {
+        "Genre": "Easy Listening",
+        "Tracks": 10,
+        "Revenue": 9.9
+      },
+      {
+        "Genre": "Rock And Roll",
+        "Tracks": 6,
+        "Revenue": 5.94
+      }
+    ]
+  }
+}

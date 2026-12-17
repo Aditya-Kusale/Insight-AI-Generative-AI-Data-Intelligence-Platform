@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InsightAI · Chinook dashboard</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="dashboard.css">
+<script type="module" src="dashboard.js"></script>
+</head>
+<body>
+<header><nav><strong><img alt="" src="assets/logo.svg">InsightAI</strong>
+<button id="agent" aria-pressed="true">Data Agent</button>
+<button id="visual" aria-pressed="false">Visual Analyzer</button>
+<button id="wizard" aria-pressed="false">BI Wizard</button>
+</nav></header>
+<main>
+<section class="hero"><h1>Data Agent</h1>
+<label>Chinook reports <select id="report" disabled></select></label>
+<p id="question" role="status">Loading reports…</p></section>
+<div class="heading"><h2 id="title"></h2><button id="export" disabled>↓ Export CSV</button></div>
+<div id="overview" hidden></div>
+<div id="results" hidden>
+<section><div class="heading"><h3 id="caption"></h3><select aria-label="Measure" id="measure"></select></div>
+<div id="chart"></div></section>
+<section id="detail"><h3>Query results</h3>
+<details><summary>View SQL</summary><pre></pre></details>
+<div class="scroll"><table></table></div></section>
+</div>
+<footer>Sample data from Chinook · <a href="https://github.com/Aditya-Kusale/Insight-AI-Generative-AI-Data-Intelligence-Platform#run-locally">Run the full app for custom SQL, CSV imports and AI features ↗</a></footer>
+</main></body></html>

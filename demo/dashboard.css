@@ -1,0 +1,50 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f7;color:#102e28;font:15px/1.5 system-ui,sans-serif}
+nav,main{width:min(1160px,94%);margin:auto}
+header,section{background:white;border-bottom:1px solid #dae6e2}
+nav,nav strong,.heading,.bar{display:flex;align-items:center;gap:12px}
+nav{padding:19px 0}
+nav strong{font-size:23px;margin-right:6%;letter-spacing:-1px}
+button,select{cursor:pointer;background:white;padding:11px 16px;border:1px solid #dce7e3;border-radius:9px;font:inherit;color:inherit;font-weight:600}
+nav button{border:0}
+button:hover,button[aria-pressed=true]{background:#def6ec;color:#00664d}
+:focus-visible{outline:3px solid #22ad90;outline-offset:2px}
+section{border:1px solid #dce7e3;border-radius:20px;padding:24px;min-width:0}
+.hero{background:#103b34 url(assets/wave.svg) right center/auto 100% no-repeat;color:white;margin-top:25px;padding:32px}
+.hero select{margin-left:14px;color:#123d31}
+h1,h2,h3,p{margin:0;letter-spacing:-.035em}
+h1{font-size:34px;margin-bottom:18px}
+h3{font-size:19px}
+p{color:#c8ede0;margin-top:14px;letter-spacing:0}
+.heading{justify-content:space-between;margin:22px 0}
+section .heading{margin:0 0 15px}
+#export{background:#007958;color:white;white-space:nowrap}
+#results:not([hidden]){display:grid;gap:18px;grid-template-columns:1.2fr 1fr}
+#results.wide:not([hidden]){grid-template-columns:1fr}
+.bar{margin-top:13px;display:grid;grid-template-columns:25% 1fr auto;font-size:14px}
+.bar span{overflow-wrap:anywhere}
+.track{background:#edf4f1;border-radius:4px}
+.fill{height:20px;border-radius:4px;background:#00875f}
+.bar:first-child .fill{background:#07543f}
+details{margin:15px 0;color:#006e51}
+summary{cursor:pointer;font-weight:600}
+pre,.scroll,#chart{overflow:auto;max-height:465px}
+pre{background:#eef7f3;padding:12px;white-space:pre-wrap}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:10px;text-align:right;border-bottom:1px solid #e3ece9}
+td:first-child,th:first-child{text-align:left}
+th{background:#edf6f2;position:sticky;top:0}
+footer{padding:26px 0;font-size:14px;color:#536761}
+a{color:#006649}
+@media(max-width:800px){
+#results:not([hidden]){grid-template-columns:1fr}
+nav{flex-wrap:wrap;gap:4px}
+nav strong{width:100%;margin-bottom:10px}
+button,select{font-size:13px;padding:9px 7px}
+nav button{flex:1;padding-inline:2px;font-size:clamp(11px,3.3vw,14px)}
+section,.hero{padding:16px}
+.hero select{display:block;margin:8px 0 0;width:100%}
+.bar{font-size:12px;gap:7px}
+h2{font-size:20px}h3{font-size:16px}
+td,th{padding:7px}
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" fill="none">
+  <defs>
+    <linearGradient id="stroke">
+      <stop stop-color="#61d4a1" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#70f2b5" stop-opacity=".5"/>
+      <stop offset=".67" stop-color="#beff79"/>
+      <stop offset="1" stop-color="#74e9ab" stop-opacity=".2"/>
+    </linearGradient>
+    <pattern id="dots" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".75" fill="#cafad2" opacity=".32"/>
+    </pattern>
+    <linearGradient id="fade">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#fff"/>
+    </linearGradient>
+    <mask id="mask"><path d="M0 0H900V280H0Z" fill="url(#fade)"/></mask>
+    <g id="wave" stroke="url(#stroke)" stroke-width="1.15">
+      <path d="M0 224 C164 234 305 6 450 50 S630 198 900 -84"/>
+      <path d="M0 220 C164 230 305 6 450 55 S630 204 900 -78"/>
+      <path d="M0 216 C164 226 305 6 450 60 S630 210 900 -72"/>
+      <path d="M0 212 C164 222 305 6 450 65 S630 216 900 -66"/>
+      <path d="M0 208 C164 218 305 6 450 70 S630 222 900 -60"/>
+      <path d="M0 204 C164 214 305 6 450 75 S630 228 900 -54"/>
+      <path d="M0 200 C164 210 305 6 450 80 S630 234 900 -48"/>
+      <path d="M0 196 C164 206 305 6 450 85 S630 240 900 -42"/>
+      <path d="M0 192 C164 202 305 6 450 90 S630 246 900 -36"/>
+      <path d="M0 188 C164 198 305 6 450 95 S630 252 900 -30"/>
+      <path d="M0 184 C164 194 305 6 450 100 S630 258 900 -24"/>
+      <path d="M0 180 C164 190 305 6 450 105 S630 264 900 -18"/>
+      <path d="M0 176 C164 186 305 6 450 110 S630 270 900 -12"/>
+      <path d="M0 172 C164 182 305 6 450 115 S630 276 900 -6"/>
+      <path d="M0 168 C164 178 305 6 450 120 S630 282 900 0"/>
+      <path d="M0 164 C164 174 305 6 450 125 S630 288 900 6"/>
+      <path d="M0 160 C164 170 305 6 450 130 S630 294 900 12"/>
+      <path d="M0 156 C164 166 305 6 450 135 S630 300 900 18"/>
+      <path d="M0 152 C164 162 305 6 450 140 S630 306 900 24"/>
+      <path d="M0 148 C164 158 305 6 450 145 S630 312 900 30"/>
+    </g>
+  </defs>
+  <path d="M0 0H900V280H0Z" mask="url(#mask)" fill="url(#dots)"/>
+  <use href="#wave" opacity=".6"/>
+  <use href="#wave" transform="translate(1050 345) rotate(180)" opacity=".36"/>
+</svg>

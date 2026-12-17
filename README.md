@@ -68,6 +68,18 @@ CSV imports accept UTF-8 text up to 10 MB with a header, at most 150 columns and
 
 Run the regression suite with `python -m unittest -v`. It uses the bundled database and mocked model responses.
 
+### Optional browser checks
+
+With Streamlit running locally, check both desktop and mobile in a second terminal. The suite exercises the local charts, imports a sample CSV, switches data sources and removes the CSV. Set `INSIGHT_URL` to change the local URL.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python browser_check.py
+```
+
+Set `CHROMIUM_PATH` to use an installed Chromium instead of downloading one.
+
 ## Author
 
 [Aditya Kusale](https://github.com/Aditya-Kusale) · [LinkedIn](https://www.linkedin.com/in/aditya-kusale/) · [MIT License](LICENSE)

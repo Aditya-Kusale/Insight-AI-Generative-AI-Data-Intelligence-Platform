@@ -53,3 +53,5 @@ td,th{padding:7px}
 #question,#caption,.bar strong{overflow-wrap:anywhere}
 .bar{grid-template-columns:25% minmax(0,1fr) minmax(0,auto)}
 #measure{max-width:46%}
+#import-error:empty{display:none}
+#import-error:not(:empty){margin-top:12px;padding:10px 14px;background:#fff0dd;color:#723602;border-radius:8px}

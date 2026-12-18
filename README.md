@@ -4,7 +4,7 @@
 
 Explore four sample reports in the public dashboard. Select **Top customers**, inspect the SQL, switch between orders and revenue, or export the rows as CSV. **BI Wizard** shows unique counts and completeness.
 
-**Import CSV** reads UTF-8 files up to 1 MB, 30 columns and 1,000 data rows in this tab. The first column supplies labels. The chart ranks nonblank numeric values and uses absolute bar lengths with signed values. The table retains leading zeros. Check completeness in BI Wizard. **Remove CSV** or reload to clear the upload. Export escapes formula-like cells.
+**Import CSV** reads UTF-8 files up to 1 MB, 30 columns and 1,000 data rows in this tab. The first column supplies labels. The chart ranks nonblank numeric values and uses absolute bar lengths with signed values. Chart labels preserve uploaded decimal precision and scientific notation. The table retains leading zeros. A failed import keeps the current dataset and its filename visible. Check completeness in BI Wizard. **Remove CSV** or reload to clear the upload. Export escapes formula-like cells.
 
 ![Public Chinook dashboard](assets/public-dashboard.png)
 

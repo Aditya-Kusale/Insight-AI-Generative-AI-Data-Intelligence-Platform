@@ -13,6 +13,17 @@ with sync_playwright() as driver:
     page.on("pageerror", lambda err: errors.append(str(err)))
     page.goto(sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8000/")
     expect(page.locator("tbody tr")).to_have_count(24)
+    page.locator("#measure").focus()
+    page.keyboard.press("Tab")
+    expect(page.locator("#chart")).to_be_focused()
+    page.keyboard.press("ArrowDown")
+    page.wait_for_function("document.querySelector('#chart').scrollTop > 0", timeout=3000)
+    page.locator("summary").press("Enter")
+    page.keyboard.press("Tab")
+    expect(page.locator("pre")).to_be_focused()
+    page.keyboard.press("Tab")
+    expect(page.locator(".scroll")).to_be_focused()
+    page.locator("summary").press("Enter")
     for option in page.locator("#report option").all_text_contents():
         page.select_option("#report", label=option)
         expect(page.locator("#title")).to_have_text(option)
@@ -45,7 +56,23 @@ with sync_playwright() as driver:
     page.click("#agent")
     expect(page.locator("tbody tr").first).to_contain_text("001")
     expect(page.locator("#chart .bar").first).to_contain_text("001")
+    page.set_input_files("#file", {
+        "name": "precision.csv", "mimeType": "text/csv",
+        "buffer": b"Code,Change\nA,0.00001\nB,-0.00001\nC,1e308",
+    })
+    expect(page.locator("#question")).to_contain_text("precision.csv")
+    expect(page.locator("#chart strong")).to_have_text(["1e308", "0.00001", "-0.00001"])
+    assert page.locator("#chart .fill").first.evaluate("el => el.style.width") == "100%"
+    page.set_input_files("#file", {
+        "name": "invalid.csv", "mimeType": "text/csv", "buffer": b"Code,Code\n1,2",
+    })
+    expect(page.locator("#import-error")).to_contain_text("unique headers")
+    expect(page.locator("#question")).to_contain_text("precision.csv")
+    expect(page.locator("tbody tr")).to_have_count(3)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.click("#remove")
+    expect(page.locator("#import-error")).to_be_empty()
+    expect(page.locator("#report")).to_be_focused()
     expect(page.locator("tbody tr")).to_have_count(24)
     assert not errors, errors
     browser.close()

@@ -41,8 +41,11 @@ function render() {
   $('#overview').hidden = mode !== 'wizard';
   $('#caption').textContent = key ? key + ' by ' + columns[0].toLowerCase() : 'No numeric fields after the first column';
   measure.hidden = !key;
+  // Scale before multiplying to avoid overflowing on large finite measures.
+  // Preserve the CSV's precision and exponent notation in the displayed value.
   $('#chart').replaceChildren(...grouped.map(row =>
-    bar(row[columns[0]], 100 * Math.abs(row[key]) / maximum, format.format(row[key]))));
+    bar(row[columns[0]], (Math.abs(row[key]) / maximum) * 100,
+      sql ? format.format(row[key]) : row[key].trim())));
   $('#chart').scrollTop = 0;
   $('pre').textContent = sql;
   const table = $('table');
@@ -79,7 +82,10 @@ for (const button of document.querySelectorAll('nav button')) {
     render();
   };
 }
-report.onchange = chooseReport;
+report.onchange = () => {
+  $('#import-error').textContent = '';
+  chooseReport();
+};
 measure.onchange = render;
 $('#export').onclick = () => {
   const {rows, columns = Object.keys(rows[0])} = reports[report.value];
@@ -109,6 +115,7 @@ $('#file').onchange = async event => {
   event.target.value = '';
   if (!file) return;
   $('#import').disabled = true;
+  $('#import-error').textContent = '';
   try {
     if (file.size > 1048576) throw Error('Choose a CSV up to 1 MB.');
     const data = parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
@@ -117,14 +124,17 @@ $('#file').onchange = async event => {
     report.value = 'Upload';
     chooseReport();
   } catch (e) {
-    $('#question').textContent = e instanceof TypeError ? 'Choose a UTF-8 CSV.' : e.message;
+    const reason = e instanceof TypeError ? 'Choose a UTF-8 CSV.' : e.message;
+    $('#import-error').textContent = 'Import failed. ' + reason + ' Current data unchanged.';
   } finally {
     $('#import').disabled = false;
   }
 };
 $('#remove').onclick = () => {
+  $('#import-error').textContent = '';
   delete reports.Upload;
   report.querySelector('[value="Upload"]').remove();
   report.selectedIndex = 0;
   chooseReport();
+  report.focus();
 };

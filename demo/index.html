@@ -19,15 +19,16 @@
 <label>Data source <select id="report" disabled></select></label>
 <input type="file" accept=".csv,text/csv" hidden id="file">
 <button id="import" disabled>Import CSV</button> <button id="remove" hidden>Remove CSV</button>
-<p id="question" role="status">Loading reports…</p></section>
+<p id="question" role="status">Loading reports…</p>
+<p id="import-error" role="alert"></p></section>
 <div class="heading"><h2 id="title"></h2><button id="export" disabled>↓ Export CSV</button></div>
 <div id="overview" hidden></div>
 <div id="results" hidden>
 <section><div class="heading"><h3 id="caption"></h3><select aria-label="Measure" id="measure"></select></div>
-<div id="chart"></div></section>
+<div id="chart" role="region" aria-labelledby="caption" tabindex="0"></div></section>
 <section id="detail"><h3>Query results</h3>
-<details><summary>View SQL</summary><pre></pre></details>
-<div class="scroll"><table></table></div></section>
+<details><summary>View SQL</summary><pre role="region" aria-label="Report SQL" tabindex="0"></pre></details>
+<div class="scroll" role="region" aria-label="Results table" tabindex="0"><table></table></div></section>
 </div>
 <footer>Sample data from Chinook · <a href="https://github.com/Aditya-Kusale/Insight-AI-Generative-AI-Data-Intelligence-Platform#run-locally">Run the full app for custom SQL, larger files and AI features ↗</a></footer>
 </main></body></html>

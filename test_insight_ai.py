@@ -54,6 +54,14 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(standard.SKU[0], 14)
         self.assertTrue(pd.isna(standard.Region[0]))
 
+    def test_padded_identifier_round_trip(self):
+        source = BytesIO(b"SKU,Sales\n 001 ,-2.5e-5\n 002,10")
+        frame = read_csv(source)
+        self.assertEqual(frame.SKU.tolist(), [" 001 ", " 002"])
+        restored = read_csv(BytesIO(export_csv(frame).encode()))
+        pd.testing.assert_frame_equal(restored, frame)
+        self.assertEqual(read_csv(source, preserve_codes=False).SKU.tolist(), [1, 2])
+
     def test_read_csv_and_charts(self):
         frame = read_csv(BytesIO(b"City,Sales\nNorth,40\nSouth,60"))
         for chart in ("Bar", "Line", "Pie", "Histogram", "Scatter"):

@@ -70,6 +70,23 @@ with sync_playwright() as driver:
     expect(page.locator("#question")).to_contain_text("precision.csv")
     expect(page.locator("tbody tr")).to_have_count(3)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_input_files("#file", {
+        "name": "codes.csv", "mimeType": "text/csv",
+        "buffer": b"City,Code,Sales\nParis, 001 ,-2.5e-5\nLyon, 002,+1.2E3",
+    })
+    expect(page.locator("#measure option")).to_have_text(["Sales"])
+    with page.expect_download() as download:
+        page.click("#export")
+    page.set_input_files("#file", download.value.path())
+    expect(page.locator("#question")).to_contain_text(download.value.path().name)
+    expect(page.locator("#measure option")).to_have_text(["Sales"])
+    expect(page.locator("#chart strong")).to_have_text(["+1.2E3", "-2.5e-5"])
+    assert page.locator("tbody tr").first.locator("td").nth(1).text_content() == " 001 "
+    page.click("#wizard")
+    expect(page.get_by_text("100% filled")).to_have_count(3)
+    page.click("#visual")
+    expect(page.locator("#caption")).to_have_text("Sales by city")
+    page.click("#agent")
     page.click("#remove")
     expect(page.locator("#import-error")).to_be_empty()
     expect(page.locator("#report")).to_be_focused()

@@ -142,7 +142,9 @@ def read_csv(file, *, preserve_codes=True):
             raise ValueError("Choose a file with up to 100,000 rows.")
         if preserve_codes:
             for index, value in enumerate(row):
-                if value.startswith("0") and len(value) > 1 and value.isdecimal():
+                # Trim only for type detection. Retain original identifiers in the data.
+                code = value.strip()
+                if code.startswith("0") and len(code) > 1 and code.isdecimal():
                     text_columns[index] = str
     stream.seek(0)
     frame = pd.read_csv(stream, dtype=text_columns, keep_default_na=not preserve_codes, na_values=[""])

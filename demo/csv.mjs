@@ -1,4 +1,10 @@
 // Small, local-only data sets. Preserve the source text for the table and export.
+// Only complete decimal literals qualify. Number() alone also accepts hex codes.
+function isDecimal(value) {
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)
+    && Number.isFinite(Number(value));
+}
+
 export function parse(text) {
   const records = [];
   let row = [], field = '', quoted = false, closed = false;
@@ -31,13 +37,13 @@ export function parse(text) {
     return Object.fromEntries(columns.map((key,i) => [key,values[i]]));
   });
   const measures = columns.slice(1).filter(key => {
-    const values = rows.map(r => r[key]).filter(v => v.trim());
-    return values.length && values.every(v => Number.isFinite(Number(v)) && !/^0\d/.test(v));
+    const values = rows.map(r => r[key].trim()).filter(Boolean);
+    return values.length && values.every(v => isDecimal(v) && !/^0\d/.test(v));
   });
   return {columns, rows, measures};
 }
 
 export function safeCell(value) {
   const text = String(value);
-  return /^\s*[=+@-]/.test(text) && !/^-?\d+(\.\d+)?$/.test(text) ? "'" + text : text;
+  return /^\s*[=+@-]/.test(text) && !isDecimal(text.trim()) ? "'" + text : text;
 }

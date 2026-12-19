@@ -4,7 +4,7 @@
 
 Explore four sample reports in the public dashboard. Select **Top customers**, inspect the SQL, switch between orders and revenue, or export the rows as CSV. **BI Wizard** shows unique counts and completeness.
 
-**Import CSV** reads UTF-8 files up to 1 MB, 30 columns and 1,000 data rows in this tab. The first column supplies labels. The chart ranks nonblank numeric values and uses absolute bar lengths with signed values. Chart labels preserve uploaded decimal precision and scientific notation. The table retains leading zeros. A failed import keeps the current dataset and its filename visible. Check completeness in BI Wizard. **Remove CSV** or reload to clear the upload. Export escapes formula-like cells.
+**Import CSV** reads UTF-8 files up to 1 MB, 30 columns and 1,000 data rows in this tab. The first column supplies labels. The chart ranks nonblank numeric values and uses absolute bar lengths with signed values. Chart labels preserve uploaded decimal precision and scientific notation. Signed values such as `-2.5e-5` stay numeric on export and reimport. Codes such as `001` remain text even when surrounded by spaces. The table retains leading zeros. A failed import keeps the current dataset and its filename visible. Check completeness in BI Wizard. **Remove CSV** or reload to clear the upload. Export escapes formula-like cells.
 
 ![Public Chinook dashboard](assets/public-dashboard.png)
 
@@ -64,7 +64,7 @@ In **BI Wizard**, columns with the most missing values appear first. Each bar sh
 
 Chinook queries use a read-only SQLite connection. The editor accepts a single read query, limits work and loads up to 5,000 rows. For a failed or empty query the previous result stays visible.
 
-CSV imports accept UTF-8 text up to 10 MB with a header, at most 150 columns and 100,000 data rows. **Preserve codes and leading zeros** is on by default. It treats columns containing zero-padded integer codes as text and only empty fields as missing. Turn it off for standard pandas inference, which treats labels such as NA as missing and converts 00123 to 123.
+CSV imports accept UTF-8 text up to 10 MB with a header, at most 150 columns and 100,000 data rows. **Preserve codes and leading zeros** is on by default. It treats columns containing zero-padded integer codes as text and only empty fields as missing. Spaces around codes are ignored during type detection and retained in the imported values. Turn it off for standard pandas inference, which treats labels such as NA as missing and converts 00123 to 123.
 
 Streamlit processes uploads on the app server. The app keeps the current file in session memory. Remove it with **Remove CSV** or end the session. Plotly charts display up to 5,000 rows. CSV export prefixes formula-like text and headings with an apostrophe while keeping numeric values numeric.
 

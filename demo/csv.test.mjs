@@ -14,3 +14,18 @@ test('prevent spreadsheet formulas',()=>{
  assert.equal(safeCell(' =1+1'),"' =1+1");
  assert.equal(safeCell(-25),'-25');
 });
+test('signed decimal and scientific measures survive CSV export and reimport', () => {
+  const values = ['-2.5e-5', '+1.2E+3', '-.25', '  -7.00 ', '0'];
+  const csv = ['City,Sales', ...values.map((value, i) => i + ',' + safeCell(value))].join('\n');
+  const {rows, measures} = parse(csv);
+  assert.deepEqual(measures, ['Sales']);
+  assert.deepEqual(rows.map(row => row.Sales), values);
+  for (const formula of ['-1+2', '+2e3-4', '  =1', '@SUM(1)', '-1\t+1']) {
+    assert.equal(safeCell(formula), "'" + formula);
+  }
+});
+test('padded IDs and non-decimal codes stay out of the chart', () => {
+  const {rows, measures} = parse('City,Code,Segment,Sales\nA, 001 ,0xA,10\nB, 002,0xB,20');
+  assert.deepEqual(measures, ['Sales']);
+  assert.equal(rows[0].Code, ' 001 ');
+});

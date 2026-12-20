@@ -3,6 +3,7 @@ const $ = selector => document.querySelector(selector);
 const report = $('#report');
 const measure = $('#measure');
 let reports;
+let pendingFile;
 let mode = 'agent';
 
 function element(tag, text = '', style = '') {
@@ -82,8 +83,15 @@ for (const button of document.querySelectorAll('nav button')) {
     render();
   };
 }
-report.onchange = () => {
+// A read that finishes after a report switch or removal must not restore the CSV.
+function cancelImport() {
+  pendingFile = null;
+  $('#import').disabled = false;
   $('#import-error').textContent = '';
+}
+
+report.onchange = () => {
+  cancelImport();
   chooseReport();
 };
 measure.onchange = render;
@@ -114,27 +122,38 @@ $('#file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
+  pendingFile = file;
   $('#import').disabled = true;
   $('#import-error').textContent = '';
   try {
     if (file.size > 1048576) throw Error('Choose a CSV up to 1 MB.');
-    const data = parse(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));
+    const bytes = await file.arrayBuffer();
+    if (pendingFile !== file) return;
+    const data = parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
     if (!reports.Upload) report.add(new Option('Uploaded CSV','Upload'));
     reports.Upload = {...data,question: file.name + ' · Only in this browser tab · Bars show magnitude'};
     report.value = 'Upload';
     chooseReport();
   } catch (e) {
+    if (pendingFile !== file) return;
     const reason = e instanceof TypeError ? 'Choose a UTF-8 CSV.' : e.message;
     $('#import-error').textContent = 'Import failed. ' + reason + ' Current data unchanged.';
   } finally {
-    $('#import').disabled = false;
+    if (pendingFile === file) {
+      pendingFile = null;
+      $('#import').disabled = false;
+    }
   }
 };
 $('#remove').onclick = () => {
-  $('#import-error').textContent = '';
+  cancelImport();
+  const viewingUpload = report.value === 'Upload';
   delete reports.Upload;
   report.querySelector('[value="Upload"]').remove();
-  report.selectedIndex = 0;
-  chooseReport();
+  $('#remove').hidden = true;
+  if (viewingUpload) {
+    report.selectedIndex = 0;
+    chooseReport();
+  }
   report.focus();
 };

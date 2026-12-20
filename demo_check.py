@@ -91,5 +91,35 @@ with sync_playwright() as driver:
     expect(page.locator("#import-error")).to_be_empty()
     expect(page.locator("#report")).to_be_focused()
     expect(page.locator("tbody tr")).to_have_count(24)
+    # Removing a background upload must preserve the active sample and measure.
+    page.set_input_files("#file", {
+        "name": "orders.csv", "mimeType": "text/csv", "buffer": b"Item,Units\nA,1",
+    })
+    expect(page.locator("#report")).to_have_value("Upload")
+    page.select_option("#report", label="Top customers")
+    page.select_option("#measure", "Orders")
+    page.click("#remove")
+    expect(page.locator("#report")).to_have_value("Top customers")
+    expect(page.locator("#caption")).to_have_text("Orders by customer")
+    expect(page.locator("#remove")).to_be_hidden()
+
+    # Finish a replacement read only after the user clears the existing file.
+    page.set_input_files("#file", {
+        "name": "existing.csv", "mimeType": "text/csv", "buffer": b"Item,Units\nB,2",
+    })
+    expect(page.locator("#report")).to_have_value("Upload")
+    page.evaluate("""async () => {
+        const file = new File([], 'pending.csv');
+        let finish;
+        file.arrayBuffer = () => new Promise(resolve => { finish = resolve; });
+        const pending = document.querySelector('#file').onchange({target: {files: [file]}});
+        document.querySelector('#remove').click();
+        finish(new TextEncoder().encode('Item,Units\\nC,3').buffer);
+        await pending;
+    }""")
+    expect(page.locator("#report")).to_have_value("Sales by country")
+    expect(page.locator("#report option[value=Upload]")).to_have_count(0)
+    expect(page.locator("#import")).to_be_enabled()
+    expect(page.locator("#import-error")).to_be_empty()
     assert not errors, errors
     browser.close()

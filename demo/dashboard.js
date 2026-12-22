@@ -23,13 +23,17 @@ function bar(name, percent, value) {
   return row;
 }
 
+function hasValue(value) {
+  return value != null && String(value).trim() !== '';
+}
+
 function render() {
   if (!reports) return;
   const {rows, question, sql, columns = Object.keys(rows[0])} = reports[report.value];
   $('details').hidden = !sql;
   $('#remove').hidden = !reports.Upload;
   const key = measure.value;
-  const grouped = rows.filter(r => key && String(r[key]).trim()).sort((a,b) => b[key] - a[key]);
+  const grouped = rows.filter(r => key && hasValue(r[key])).sort((a,b) => b[key] - a[key]);
   const maximum = Math.max(...grouped.map(r => Math.abs(r[key]))) || 1;
   const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});
@@ -61,7 +65,7 @@ function render() {
   const summary = element('section');
   summary.append(element('h3', 'Dataset overview · ' + rows.length + ' rows'));
   for (const col of columns) {
-    const values = rows.map(row => row[col]).filter(v => v != null && v !== '');
+    const values = rows.map(row => row[col]).filter(hasValue);
     const pct = Math.round(100 * values.length / rows.length);
     summary.append(bar(col + ' · ' + new Set(values).size + ' unique', pct, pct + '% filled'));
   }

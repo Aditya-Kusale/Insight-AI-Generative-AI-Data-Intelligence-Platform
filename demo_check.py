@@ -49,13 +49,20 @@ with sync_playwright() as driver:
         {
             "name": "cities.csv",
             "mimeType": "text/csv",
-            "buffer": b"Code,Sales\n001,10\n002,-25\n003,",
+            "buffer": b'Code,Sales\n001,0\n002,-25\n003,\n004,"   "\n005,\t',
         },
     )
-    expect(page.get_by_text("67% filled")).to_be_visible()
+    expect(page.get_by_text("40% filled")).to_be_visible()
+    expect(page.get_by_text("Sales · 2 unique")).to_be_visible()
     page.click("#agent")
     expect(page.locator("tbody tr").first).to_contain_text("001")
+    expect(page.locator("#chart .bar")).to_have_count(2)
+    assert page.locator("tbody tr").nth(3).locator("td").last.text_content() == "   "
     expect(page.locator("#chart .bar").first).to_contain_text("001")
+    with page.expect_download() as download:
+        page.click("#export")
+    with download.value.path().open(encoding="utf-8", newline="") as file:
+        assert [row[1] for row in csv.reader(file)] == ["Sales", "0", "-25", "", "   ", "\t"]
     page.set_input_files("#file", {
         "name": "precision.csv", "mimeType": "text/csv",
         "buffer": b"Code,Change\nA,0.00001\nB,-0.00001\nC,1e308",

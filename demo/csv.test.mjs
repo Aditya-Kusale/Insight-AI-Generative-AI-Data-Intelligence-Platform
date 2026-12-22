@@ -29,3 +29,7 @@ test('padded IDs and non-decimal codes stay out of the chart', () => {
   assert.deepEqual(measures, ['Sales']);
   assert.equal(rows[0].Code, ' 001 ');
 });
+
+test('reject binary content even when the bytes form valid UTF-8', () => {
+  assert.throws(() => parse('City,Sales\nA\x00B,10'), /binary/);
+});

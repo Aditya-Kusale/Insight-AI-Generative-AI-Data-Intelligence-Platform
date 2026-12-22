@@ -67,6 +67,10 @@ with sync_playwright() as driver:
         "name": "invalid.csv", "mimeType": "text/csv", "buffer": b"Code,Code\n1,2",
     })
     expect(page.locator("#import-error")).to_contain_text("unique headers")
+    page.set_input_files("#file", {
+        "name": "binary.csv", "mimeType": "text/csv", "buffer": b"Code,Sales\nA\x00B,10",
+    })
+    expect(page.locator("#import-error")).to_contain_text("binary data")
     expect(page.locator("#question")).to_contain_text("precision.csv")
     expect(page.locator("tbody tr")).to_have_count(3)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")

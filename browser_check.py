@@ -31,12 +31,20 @@ def exercise(page):
     click("Import CSV")
     expect(page.get_by_role("checkbox", name="Preserve codes and leading zeros")).to_be_checked()
     page.locator("input[type=file]").set_input_files(
+        {"name": "duplicate.csv", "mimeType": "text/csv", "buffer": b"City, City \nA,10"}
+    )
+    click("Import data")
+    header_error = page.get_by_text("Use unique column names and leave no header blank.")
+    expect(header_error).to_be_visible()
+    page.locator("input[type=file]").set_input_files(
         {
             "name": "city.csv",
             "mimeType": "text/csv",
             "buffer": b"City,Residents,Cost\n00014,10,20\nValley,22,44\nWood,3,4\nHill,12,\n",
         }
     )
+    # Wait for Streamlit to receive the replacement before submitting again.
+    expect(header_error).to_be_hidden()
     click("Import data")
     source = page.get_by_role("combobox").first
     expect(source).to_have_value(re.compile("city[.]csv"))

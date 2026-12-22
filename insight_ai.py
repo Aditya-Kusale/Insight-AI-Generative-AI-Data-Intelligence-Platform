@@ -135,7 +135,7 @@ def edit_sql():
 @st.dialog("Import CSV")
 def upload():
     file = st.file_uploader("Choose a UTF-8 CSV", type="csv", max_upload_size=10)
-    st.caption("Include a header row. Maximum 100,000 rows and 150 columns.")
+    st.caption("Use unique, nonblank column names. Maximum 100,000 rows and 150 columns.")
     preserve = st.checkbox(
         "Preserve codes and leading zeros",
         value=True,

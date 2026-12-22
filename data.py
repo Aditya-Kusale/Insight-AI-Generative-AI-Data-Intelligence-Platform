@@ -134,6 +134,10 @@ def read_csv(file, *, preserve_codes=True):
     headers = next(reader, [])
     if not headers or len(headers) > 150:
         raise ValueError("Include a header with 1 to 150 columns.")
+    # Reject ambiguous names before pandas invents labels such as Sales.1.
+    headers = [name.strip() for name in headers]
+    if not all(headers) or len(set(headers)) != len(headers):
+        raise ValueError("Use unique column names and leave no header blank.")
     text_columns = {}
     for number, row in enumerate(reader, start=1):
         if row and len(row) != len(headers):
@@ -148,6 +152,7 @@ def read_csv(file, *, preserve_codes=True):
                     text_columns[index] = str
     stream.seek(0)
     frame = pd.read_csv(stream, dtype=text_columns, keep_default_na=not preserve_codes, na_values=[""])
+    frame.columns = headers
     if frame.empty:
         raise ValueError("Include at least one row after the column names.")
     return frame

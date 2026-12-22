@@ -62,6 +62,19 @@ class ReportTests(unittest.TestCase):
         pd.testing.assert_frame_equal(restored, frame)
         self.assertEqual(read_csv(source, preserve_codes=False).SKU.tolist(), [1, 2])
 
+    def test_csv_header_validation_precedes_inference(self):
+        for preserve in (True, False):
+            for header in (b"City,City", b"City, City ", b"City,", b"City,   "):
+                with self.subTest(header=header, preserve=preserve), self.assertRaisesRegex(
+                    ValueError, "unique|blank"
+                ):
+                    read_csv(BytesIO(header + b"\nA,1"), preserve_codes=preserve)
+
+    def test_trimmed_headers_preserve_cell_text(self):
+        frame = read_csv(BytesIO(b' City , Sales \n 001 ,25'))
+        self.assertEqual(list(frame.columns), ["City", "Sales"])
+        self.assertEqual(frame.iloc[0]["City"], " 001 ")
+
     def test_read_csv_and_charts(self):
         frame = read_csv(BytesIO(b"City,Sales\nNorth,40\nSouth,60"))
         for chart in ("Bar", "Line", "Pie", "Histogram", "Scatter"):

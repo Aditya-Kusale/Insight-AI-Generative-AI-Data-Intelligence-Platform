@@ -6,6 +6,7 @@ function isDecimal(value) {
 }
 
 export function parse(text) {
+  if (text.includes('\0')) throw Error('The file contains binary data.');
   const records = [];
   let row = [], field = '', quoted = false, closed = false;
   for (let i = 0; i <= text.length; i++) {

@@ -88,9 +88,13 @@ for (const button of document.querySelectorAll('nav button')) {
   };
 }
 // A read that finishes after a report switch or removal must not restore the CSV.
-function cancelImport() {
+function finishImport() {
   pendingFile = null;
-  $('#import').disabled = false;
+  $('#import').removeAttribute('aria-disabled');
+}
+
+function cancelImport() {
+  finishImport();
   $('#import-error').textContent = '';
 }
 
@@ -121,13 +125,16 @@ try {
   $('#question').textContent = 'Could not load the sample reports. Reload to retry.';
 }
 
-$('#import').onclick = () => $('#file').click();
+$('#import').onclick = () => {
+  if (!pendingFile) $('#file').click();
+};
 $('#file').onchange = async event => {
   const file = event.target.files[0];
   event.target.value = '';
   if (!file) return;
   pendingFile = file;
-  $('#import').disabled = true;
+  // Native disabling would drop keyboard focus during the asynchronous read.
+  $('#import').setAttribute('aria-disabled', 'true');
   $('#import-error').textContent = '';
   try {
     if (file.size > 1048576) throw Error('Choose a CSV up to 1 MB.');
@@ -143,10 +150,7 @@ $('#file').onchange = async event => {
     const reason = e instanceof TypeError ? 'Choose a UTF-8 CSV.' : e.message;
     $('#import-error').textContent = 'Import failed. ' + reason + ' Current data unchanged.';
   } finally {
-    if (pendingFile === file) {
-      pendingFile = null;
-      $('#import').disabled = false;
-    }
+    if (pendingFile === file) finishImport();
   }
 };
 $('#remove').onclick = () => {

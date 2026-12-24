@@ -132,5 +132,30 @@ with sync_playwright() as driver:
     expect(page.locator("#report option[value=Upload]")).to_have_count(0)
     expect(page.locator("#import")).to_be_enabled()
     expect(page.locator("#import-error")).to_be_empty()
+    # Hold the file read open so focus checks do not depend on disk speed.
+    page.evaluate("""() => {
+        const read = File.prototype.arrayBuffer;
+        File.prototype.arrayBuffer = async function () {
+            await new Promise(resolve => { window.releaseRead = resolve; });
+            return read.call(this);
+        };
+    }""")
+    pickers = []
+    page.on("filechooser", lambda chooser: pickers.append(chooser))
+    import_button = page.locator("#import")
+    for width, contents in [(1440, b"Item,Units\nA,1"), (320, b"Item,Item\nB,2")]:
+        page.set_viewport_size({"width": width, "height": 850})
+        with page.expect_file_chooser() as picker:
+            import_button.press("Enter")
+        picker.value.set_files({"name": "slow.csv", "mimeType": "text/csv", "buffer": contents})
+        expect(import_button).to_be_disabled()
+        expect(import_button).to_be_focused(timeout=1500)
+        page.keyboard.press("Enter")
+        page.evaluate("window.releaseRead()")
+        expect(import_button).to_be_enabled()
+        expect(import_button).to_be_focused()
+        expect(page.locator("#report")).to_have_value("Upload")
+    expect(page.locator("#import-error")).to_contain_text("unique headers")
+    assert len(pickers) == 2, "A pending import must ignore repeat activation"
     assert not errors, errors
     browser.close()

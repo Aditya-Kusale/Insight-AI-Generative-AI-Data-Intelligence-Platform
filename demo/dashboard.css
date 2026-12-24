@@ -55,3 +55,4 @@ td,th{padding:7px}
 #measure{max-width:46%}
 #import-error:empty{display:none}
 #import-error:not(:empty){margin-top:12px;padding:10px 14px;background:#fff0dd;color:#723602;border-radius:8px}
+#import[aria-disabled=true]{cursor:progress;background:#dce7e3}

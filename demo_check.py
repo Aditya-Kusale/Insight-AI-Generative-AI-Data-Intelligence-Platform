@@ -132,6 +132,28 @@ with sync_playwright() as driver:
     expect(page.locator("#report option[value=Upload]")).to_have_count(0)
     expect(page.locator("#import")).to_be_enabled()
     expect(page.locator("#import-error")).to_be_empty()
+    # More than one screen of rows and columns, even at desktop width.
+    table = page.locator(".scroll")
+    offsets = "el => [el.scrollTop, el.scrollLeft]"
+    for width in (1440, 320):
+        page.set_viewport_size({"width": width, "height": 850})
+        for prefix in ("first", "replacement"):
+            name = f"{prefix}-{width}.csv"
+            data = "Item,Sales,Orders\n" + "".join(
+                f"{prefix}{'x' * 120}{i},{i},1\n" for i in range(50)
+            )
+            page.set_input_files("#file", {
+                "name": name, "mimeType": "text/csv", "buffer": data.encode(),
+            })
+            expect(page.locator("#question")).to_contain_text(name)
+            assert table.evaluate(offsets) == [0, 0]
+            table.evaluate("el => el.scrollTo(el.scrollWidth, el.scrollHeight)")
+            position = table.evaluate(offsets)
+            assert min(position) > 0
+            page.select_option("#measure", "Orders")
+            assert table.evaluate(offsets) == position
+    page.click("#remove")
+
     # Hold the file read open so focus checks do not depend on disk speed.
     page.evaluate("""() => {
         const read = File.prototype.arrayBuffer;

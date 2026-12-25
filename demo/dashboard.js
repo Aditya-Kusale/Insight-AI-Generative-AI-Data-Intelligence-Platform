@@ -75,6 +75,7 @@ function render() {
 function chooseReport() {
   const cols = reports[report.value].measures ?? Object.keys(reports[report.value].rows[0]).slice(1).reverse();
   measure.replaceChildren(...cols.map(key => new Option(key, key)));
+  $('.scroll').scrollTo(0, 0);
   render();
 }
 

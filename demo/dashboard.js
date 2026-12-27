@@ -5,6 +5,7 @@ const measure = $('#measure');
 let reports;
 let pendingFile;
 let mode = 'agent';
+let resetTablePosition = false;
 
 function element(tag, text = '', style = '') {
   const node = document.createElement(tag);
@@ -62,6 +63,11 @@ function render() {
     const line = body.insertRow();
     for (const col of columns) line.insertCell().textContent = row[col];
   }
+  // Hidden tables ignore scrollTo. Wait until Data Agent shows the new rows.
+  if (resetTablePosition && mode === 'agent') {
+    $('.scroll').scrollTo(0, 0);
+    resetTablePosition = false;
+  }
   const summary = element('section');
   summary.append(element('h3', 'Dataset overview · ' + rows.length + ' rows'));
   for (const col of columns) {
@@ -75,7 +81,7 @@ function render() {
 function chooseReport() {
   const cols = reports[report.value].measures ?? Object.keys(reports[report.value].rows[0]).slice(1).reverse();
   measure.replaceChildren(...cols.map(key => new Option(key, key)));
-  $('.scroll').scrollTo(0, 0);
+  resetTablePosition = true;
   render();
 }
 

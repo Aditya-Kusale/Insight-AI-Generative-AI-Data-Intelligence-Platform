@@ -137,7 +137,9 @@ with sync_playwright() as driver:
     offsets = "el => [el.scrollTop, el.scrollLeft]"
     for width in (1440, 320):
         page.set_viewport_size({"width": width, "height": 850})
-        for prefix in ("first", "replacement"):
+        for prefix in ("first", "replacement", "wizard", "visual"):
+            if prefix in ("wizard", "visual"):
+                page.click("#" + prefix)
             name = f"{prefix}-{width}.csv"
             data = "Item,Sales,Orders\n" + "".join(
                 f"{prefix}{'x' * 120}{i},{i},1\n" for i in range(50)
@@ -146,6 +148,8 @@ with sync_playwright() as driver:
                 "name": name, "mimeType": "text/csv", "buffer": data.encode(),
             })
             expect(page.locator("#question")).to_contain_text(name)
+            if prefix in ("wizard", "visual"):
+                page.click("#agent")
             assert table.evaluate(offsets) == [0, 0]
             table.evaluate("el => el.scrollTo(el.scrollWidth, el.scrollHeight)")
             position = table.evaluate(offsets)

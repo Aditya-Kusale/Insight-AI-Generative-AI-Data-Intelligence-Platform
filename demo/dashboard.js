@@ -1,4 +1,4 @@
-import {parse, safeCell} from './csv.mjs';
+import {parse, rankRows, safeCell} from './csv.mjs';
 const $ = selector => document.querySelector(selector);
 const report = $('#report');
 const measure = $('#measure');
@@ -34,7 +34,7 @@ function render() {
   $('details').hidden = !sql;
   $('#remove').hidden = !reports.Upload;
   const key = measure.value;
-  const grouped = rows.filter(r => key && hasValue(r[key])).sort((a,b) => b[key] - a[key]);
+  const grouped = rankRows(rows.filter(r => key && hasValue(r[key])), key);
   const maximum = Math.max(...grouped.map(r => Math.abs(r[key]))) || 1;
   const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});

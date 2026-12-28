@@ -44,6 +44,34 @@ export function parse(text) {
   return {columns, rows, measures};
 }
 
+// Compare validated decimal measures without rounding them to binary floats.
+// Store the decimal point position separately so exponents never expand into padding.
+function decimalKey(value) {
+  const text = String(value).trim();
+  const [mantissa, exponent = '0'] = text.replace(/^[+-]/, '').split(/[eE]/);
+  const [whole, fraction = ''] = mantissa.split('.');
+  const digits = whole + fraction;
+  const first = digits.search(/[1-9]/);
+  if (first < 0) return {sign: 0};
+  let end = digits.length;
+  while (digits[end - 1] === '0') end--;
+  return {
+    sign: text.startsWith('-') ? -1 : 1,
+    position: BigInt(exponent) + BigInt(whole.length - first),
+    digits: digits.slice(first, end)
+  };
+}
+
+export function rankRows(rows, key) {
+  return rows.map(row => ({row, ...decimalKey(row[key])})).sort((a, b) => {
+    if (a.sign !== b.sign) return b.sign - a.sign;
+    if (!a.sign) return 0;
+    if (a.position !== b.position) return a.position > b.position ? -a.sign : a.sign;
+    if (a.digits === b.digits) return 0;
+    return a.digits > b.digits ? -a.sign : a.sign;
+  }).map(item => item.row);
+}
+
 export function safeCell(value) {
   const text = String(value);
   return /^\s*[=+@-]/.test(text) && !isDecimal(text.trim()) ? "'" + text : text;

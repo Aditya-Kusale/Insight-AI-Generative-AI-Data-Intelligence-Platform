@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parse,safeCell} from './csv.mjs';
+import {parse,rankRows,safeCell} from './csv.mjs';
 test('quoted records, blanks and padded identifiers',()=>{
  const {rows,measures}=parse('Name,Code,Sales\r\n"A,B",001,2\r\n"Two\nlines",002,');
  assert.deepEqual(measures,['Sales']);
@@ -32,4 +32,15 @@ test('padded IDs and non-decimal codes stay out of the chart', () => {
 
 test('reject binary content even when the bytes form valid UTF-8', () => {
   assert.throws(() => parse('City,Sales\nA\x00B,10'), /binary/);
+});
+
+test('rank close decimal values exactly and preserve input order for ties', () => {
+  const values = ['-1.00000000000000002', '9007199254740992', '-0', '1.00',
+    '9.007199254740993e15', '-1.00000000000000001', '+.1E1', '0', '1.00000000000000001'];
+  const rows = values.map(amount => ({amount}));
+  assert.deepEqual(rankRows(rows, 'amount').map(row => row.amount), [
+    '9.007199254740993e15', '9007199254740992', '1.00000000000000001',
+    '1.00', '+.1E1', '-0', '0', '-1.00000000000000001', '-1.00000000000000002'
+  ]);
+  assert.deepEqual(rows.map(row => row.amount), values);
 });

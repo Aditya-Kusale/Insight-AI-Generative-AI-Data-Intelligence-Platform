@@ -65,10 +65,12 @@ with sync_playwright() as driver:
         assert [row[1] for row in csv.reader(file)] == ["Sales", "0", "-25", "", "   ", "\t"]
     page.set_input_files("#file", {
         "name": "precision.csv", "mimeType": "text/csv",
-        "buffer": b"Code,Change\nA,0.00001\nB,-0.00001\nC,1e308",
+        "buffer": b"Code,Change\nA,0.00001\nB,-0.00001\nC,1e308\nD,9007199254740992\nE,9007199254740993",
     })
     expect(page.locator("#question")).to_contain_text("precision.csv")
-    expect(page.locator("#chart strong")).to_have_text(["1e308", "0.00001", "-0.00001"])
+    expect(page.locator("#chart strong")).to_have_text([
+        "1e308", "9007199254740993", "9007199254740992", "0.00001", "-0.00001"
+    ])
     assert page.locator("#chart .fill").first.evaluate("el => el.style.width") == "100%"
     page.set_input_files("#file", {
         "name": "invalid.csv", "mimeType": "text/csv", "buffer": b"Code,Code\n1,2",
@@ -79,7 +81,7 @@ with sync_playwright() as driver:
     })
     expect(page.locator("#import-error")).to_contain_text("binary data")
     expect(page.locator("#question")).to_contain_text("precision.csv")
-    expect(page.locator("tbody tr")).to_have_count(3)
+    expect(page.locator("tbody tr")).to_have_count(5)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.set_input_files("#file", {
         "name": "codes.csv", "mimeType": "text/csv",

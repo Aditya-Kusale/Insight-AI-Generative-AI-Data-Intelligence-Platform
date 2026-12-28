@@ -64,6 +64,15 @@ with sync_playwright() as driver:
     with download.value.path().open(encoding="utf-8", newline="") as file:
         assert [row[1] for row in csv.reader(file)] == ["Sales", "0", "-25", "", "   ", "\t"]
     page.set_input_files("#file", {
+        "name": "tiny.csv", "mimeType": "text/csv",
+        "buffer": b"Code,Change\nA,1e-400\nB,-4e-400\nC,2e-400\nD,0",
+    })
+    expect(page.locator("#question")).to_contain_text("tiny.csv")
+    expect(page.locator("#chart strong")).to_have_text(["2e-400", "1e-400", "0", "-4e-400"])
+    assert page.locator("#chart .fill").evaluate_all(
+        "bars => bars.map(bar => bar.style.width)"
+    ) == ["50%", "25%", "0%", "100%"]
+    page.set_input_files("#file", {
         "name": "precision.csv", "mimeType": "text/csv",
         "buffer": b"Code,Change\nA,0.00001\nB,-0.00001\nC,1e308\nD,9007199254740992\nE,9007199254740993",
     })

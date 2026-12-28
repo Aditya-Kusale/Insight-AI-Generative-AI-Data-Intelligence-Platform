@@ -1,4 +1,4 @@
-import {parse, rankRows, safeCell} from './csv.mjs';
+import {parse, chartRows, safeCell} from './csv.mjs';
 const $ = selector => document.querySelector(selector);
 const report = $('#report');
 const measure = $('#measure');
@@ -34,8 +34,7 @@ function render() {
   $('details').hidden = !sql;
   $('#remove').hidden = !reports.Upload;
   const key = measure.value;
-  const grouped = rankRows(rows.filter(r => key && hasValue(r[key])), key);
-  const maximum = Math.max(...grouped.map(r => Math.abs(r[key]))) || 1;
+  const grouped = chartRows(rows.filter(r => key && hasValue(r[key])), key);
   const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});
   $('h1').textContent = $('#' + mode).textContent;
@@ -47,10 +46,9 @@ function render() {
   $('#overview').hidden = mode !== 'wizard';
   $('#caption').textContent = key ? key + ' by ' + columns[0].toLowerCase() : 'No numeric fields after the first column';
   measure.hidden = !key;
-  // Scale before multiplying to avoid overflowing on large finite measures.
   // Preserve the CSV's precision and exponent notation in the displayed value.
-  $('#chart').replaceChildren(...grouped.map(row =>
-    bar(row[columns[0]], (Math.abs(row[key]) / maximum) * 100,
+  $('#chart').replaceChildren(...grouped.map(({row, percent}) =>
+    bar(row[columns[0]], percent,
       sql ? format.format(row[key]) : row[key].trim())));
   $('#chart').scrollTop = 0;
   $('pre').textContent = sql;

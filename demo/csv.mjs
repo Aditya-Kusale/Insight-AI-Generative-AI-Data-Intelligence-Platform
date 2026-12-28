@@ -62,14 +62,27 @@ function decimalKey(value) {
   };
 }
 
-export function rankRows(rows, key) {
-  return rows.map(row => ({row, ...decimalKey(row[key])})).sort((a, b) => {
+export function chartRows(rows, key) {
+  const ranked = rows.map(row => ({row, ...decimalKey(row[key])})).sort((a, b) => {
     if (a.sign !== b.sign) return b.sign - a.sign;
     if (!a.sign) return 0;
     if (a.position !== b.position) return a.position > b.position ? -a.sign : a.sign;
     if (a.digits === b.digits) return 0;
     return a.digits > b.digits ? -a.sign : a.sign;
-  }).map(item => item.row);
+  });
+
+  // Shift the largest magnitude into [0.1, 1] before converting to Number.
+  // Otherwise even the largest bar can disappear for a column like 1e-400, 2e-400.
+  let scale;
+  for (const item of ranked) {
+    if (item.sign && (scale === undefined || item.position > scale)) scale = item.position;
+  }
+  const magnitudes = ranked.map(({sign, digits, position}) => {
+    if (!sign || position - scale < -324n) return 0;
+    return Number(`0.${digits}e${position - scale}`);
+  });
+  const maximum = Math.max(0, ...magnitudes) || 1;
+  return ranked.map(({row}, i) => ({row, percent: magnitudes[i] / maximum * 100}));
 }
 
 export function safeCell(value) {

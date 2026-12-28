@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {parse,rankRows,safeCell} from './csv.mjs';
+import {parse,chartRows,safeCell} from './csv.mjs';
 test('quoted records, blanks and padded identifiers',()=>{
  const {rows,measures}=parse('Name,Code,Sales\r\n"A,B",001,2\r\n"Two\nlines",002,');
  assert.deepEqual(measures,['Sales']);
@@ -38,9 +38,18 @@ test('rank close decimal values exactly and preserve input order for ties', () =
   const values = ['-1.00000000000000002', '9007199254740992', '-0', '1.00',
     '9.007199254740993e15', '-1.00000000000000001', '+.1E1', '0', '1.00000000000000001'];
   const rows = values.map(amount => ({amount}));
-  assert.deepEqual(rankRows(rows, 'amount').map(row => row.amount), [
+  assert.deepEqual(chartRows(rows, 'amount').map(({row}) => row.amount), [
     '9.007199254740993e15', '9007199254740992', '1.00000000000000001',
     '1.00', '+.1E1', '-0', '0', '-1.00000000000000001', '-1.00000000000000002'
   ]);
   assert.deepEqual(rows.map(row => row.amount), values);
+});
+
+test('scale bars relative to the column even below floating-point range', () => {
+  const widths = values => chartRows(values.map(n => ({n})), 'n').map(item => item.percent);
+  assert.deepEqual(widths(['1e-400', '-4e-400', '0', '2e-400']), [50, 25, 0, 100]);
+  assert.deepEqual(widths(['-1e-500', '-1e-499']), [10, 100]);
+  assert.deepEqual(widths(['1e308', '1e-400']), [100, 0]);
+  assert.deepEqual(widths(['0', '-0']), [0, 0]);
+  assert.deepEqual(widths([]), []);
 });

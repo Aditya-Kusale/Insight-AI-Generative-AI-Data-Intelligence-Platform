@@ -63,6 +63,22 @@ with sync_playwright() as driver:
         page.click("#export")
     with download.value.path().open(encoding="utf-8", newline="") as file:
         assert [row[1] for row in csv.reader(file)] == ["Sales", "0", "-25", "", "   ", "\t"]
+    # Compare rendered pixels, since equal percentages can use different track widths.
+    page.set_input_files("#file", {
+        "name": "scale.csv", "mimeType": "text/csv",
+        "buffer": b"Label,Value\nA,1.00000000000000000000\nB,1\nC,0.99",
+    })
+    expect(page.locator("#question")).to_contain_text("scale.csv")
+    for width in (1440, 390, 320):
+        page.set_viewport_size({"width": width, "height": 900})
+        for view in ("#visual", "#agent"):
+            page.click(view)
+            long_value, short_value, smaller = page.locator("#chart .fill").evaluate_all(
+                "bars => bars.map(bar => bar.getBoundingClientRect().width)"
+            )
+            assert long_value == short_value > 0
+            assert abs(smaller - 0.99 * short_value) < 0.1
+            assert page.locator("#chart").evaluate("el => el.scrollWidth <= el.clientWidth")
     page.set_input_files("#file", {
         "name": "tiny.csv", "mimeType": "text/csv",
         "buffer": b"Code,Change\nA,1e-400\nB,-4e-400\nC,2e-400\nD,0",

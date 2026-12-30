@@ -29,7 +29,17 @@ function hasValue(value) {
 }
 
 function render() {
+  $('h1').textContent = $('#' + mode).textContent;
   if (!reports) return;
+  if (!report.value) {
+    $('#question').textContent = 'Sample reports unavailable. Import a CSV or reload to retry.';
+    $('#title').textContent = 'No data selected';
+    $('#results').hidden = $('#overview').hidden = true;
+    for (const selector of ['#chart', '#overview', 'table', '#measure', '#caption', 'pre']) {
+      $(selector).replaceChildren();
+    }
+    return;
+  }
   const {rows, question, sql, columns = Object.keys(rows[0])} = reports[report.value];
   $('details').hidden = !sql;
   $('#remove').hidden = !reports.Upload;
@@ -37,7 +47,6 @@ function render() {
   const grouped = chartRows(rows.filter(r => key && hasValue(r[key])), key);
   const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});
-  $('h1').textContent = $('#' + mode).textContent;
   $('#question').textContent = question;
   $('#title').textContent = report.value;
   $('#results').hidden = mode === 'wizard';
@@ -77,6 +86,8 @@ function render() {
 }
 
 function chooseReport() {
+  report.disabled = $('#export').disabled = !report.value;
+  if (!report.value) return render();
   const cols = reports[report.value].measures ?? Object.keys(reports[report.value].rows[0]).slice(1).reverse();
   measure.replaceChildren(...cols.map(key => new Option(key, key)));
   resetTablePosition = true;
@@ -125,11 +136,14 @@ try {
   reports = await response.json();
   for (const name of Object.keys(reports)) report.add(new Option(name, name));
   chooseReport();
-  report.disabled = $('#import').disabled = $('#export').disabled = false;
 } catch {
-  $('#question').textContent = 'Could not load the sample reports. Reload to retry.';
+  // Local CSV analysis is independent of the bundled data.
+  reports = {};
+  report.replaceChildren();
+  chooseReport();
 }
 
+$('#import').disabled = false;
 $('#import').onclick = () => {
   if (!pendingFile) $('#file').click();
 };
@@ -168,5 +182,5 @@ $('#remove').onclick = () => {
     report.selectedIndex = 0;
     chooseReport();
   }
-  report.focus();
+  (report.disabled ? $('#import') : report).focus();
 };

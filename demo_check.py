@@ -210,5 +210,34 @@ with sync_playwright() as driver:
         expect(page.locator("#report")).to_have_value("Upload")
     expect(page.locator("#import-error")).to_contain_text("unique headers")
     assert len(pickers) == 2, "A pending import must ignore repeat activation"
+    # A missing sample file should leave local analysis available.
+    page.route("**/reports.json", lambda route: route.fulfill(status=503))
+    for width in (1440, 320):
+        page.set_viewport_size({"width": width, "height": 850})
+        page.reload()
+        expect(page.locator("#question")).to_contain_text("Sample reports unavailable")
+        expect(page.locator("#export")).to_be_disabled()
+        page.click("#visual")
+        expect(page.locator("h1")).to_have_text("Visual Analyzer")
+        with page.expect_file_chooser() as picker:
+            page.locator("#import").press("Enter")
+        picker.value.set_files({"name": "local.csv", "mimeType": "text/csv", "buffer": b"Item,Units\nApple,4"})
+        expect(page.locator("#chart strong")).to_have_text("4")
+        page.click("#agent")
+        expect(page.locator("tbody")).to_contain_text("Apple")
+        with page.expect_download() as download:
+            page.click("#export")
+        with download.value.path().open(encoding="utf-8", newline="") as file:
+            assert list(csv.reader(file)) == [["Item", "Units"], ["Apple", "4"]]
+        page.click("#wizard")
+        expect(page.locator("#overview")).to_contain_text("Units")
+        page.click("#remove")
+        expect(page.locator("#import")).to_be_focused()
+        expect(page.locator("#export")).to_be_disabled()
+        expect(page.locator("#report")).to_be_disabled()
+        expect(page.locator("#overview")).to_be_hidden()
+        expect(page.locator("#results")).to_be_hidden()
+        assert "Apple" not in page.locator("body").text_content()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()

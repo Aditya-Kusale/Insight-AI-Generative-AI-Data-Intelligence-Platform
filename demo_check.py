@@ -129,6 +129,22 @@ with sync_playwright() as driver:
     expect(page.locator("#import-error")).to_be_empty()
     expect(page.locator("#report")).to_be_focused()
     expect(page.locator("tbody tr")).to_have_count(24)
+    # Rank by value but keep blank labels tied to their original data rows.
+    for width in (320, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        page.set_input_files("#file", {
+            "name": f"labels-{width}.csv", "mimeType": "text/csv",
+            "buffer": b"Item,Sales\n,1\nSkipped,\nNamed,3\n  ,2",
+        })
+        expect(page.locator("#question")).to_contain_text(f"labels-{width}.csv")
+        expect(page.locator("#chart .bar span")).to_have_text(["Named", "Data row 4", "Data row 1"])
+        assert page.locator("tbody td:first-child").all_text_contents() == ["", "Skipped", "Named", "  "]
+        with page.expect_download() as download:
+            page.click("#export")
+        with download.value.path().open(encoding="utf-8", newline="") as file:
+            assert [row[0] for row in csv.reader(file)] == ["Item", "", "Skipped", "Named", "  "]
+        page.click("#remove")
+
     # Removing a background upload must preserve the active sample and measure.
     page.set_input_files("#file", {
         "name": "orders.csv", "mimeType": "text/csv", "buffer": b"Item,Units\nA,1",

@@ -44,7 +44,12 @@ function render() {
   $('details').hidden = !sql;
   $('#remove').hidden = !reports.Upload;
   const key = measure.value;
-  const grouped = chartRows(rows.filter(r => key && hasValue(r[key])), key);
+  // Assign source row numbers before filtering or ranking the chart.
+  const points = key ? rows.map((row, index) => ({
+    label: hasValue(row[columns[0]]) ? row[columns[0]] : `Data row ${index + 1}`,
+    value: row[key]
+  })).filter(point => hasValue(point.value)) : [];
+  const grouped = chartRows(points, 'value');
   const format = new Intl.NumberFormat('en-US', sql && key === 'Revenue' ?
     {style:'currency',currency:'USD'} : {});
   $('#question').textContent = question;
@@ -57,8 +62,7 @@ function render() {
   measure.hidden = !key;
   // Preserve the CSV's precision and exponent notation in the displayed value.
   $('#chart').replaceChildren(...grouped.map(({row, percent}) =>
-    bar(row[columns[0]], percent,
-      sql ? format.format(row[key]) : row[key].trim())));
+    bar(row.label, percent, sql ? format.format(row.value) : row.value.trim())));
   $('#chart').scrollTop = 0;
   $('pre').textContent = sql;
   const table = $('table');
